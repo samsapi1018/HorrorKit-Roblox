@@ -4,11 +4,20 @@ A free, modular, open-source horror game development toolkit for Roblox, written
 
 ## Status
 
-Early development. No functional modules or stable releases are available yet.
+Early development. A flashlight development preview is available in source form; Roblox Studio validation is pending. No stable release yet.
+
+## Flashlight preview
+
+- [Source module](src/Flashlight.lua)
+- [Installation and API guide](docs/flashlight.md)
+- [Demo LocalScript](examples/FlashlightDemo.client.lua)
+- [Smoke test](tests/FlashlightSmoke.client.lua)
+
+Features: camera-following spotlight, configurable battery drain, recharge, low-battery flicker and cleanup. Client-only; multiplayer replication is not implemented.
 
 ## Goals
 
-Help creators build atmospheric horror experiences with reusable, configurable systems. The first planned module is a flashlight with battery consumption, recharge and flickering. Future modules may cover enemy AI, power outages, stamina and dynamic horror events.
+Help creators build atmospheric horror experiences with reusable, configurable systems. The first module is a flashlight with battery consumption, recharge and flickering. Future modules may cover enemy AI, power outages, stamina and dynamic horror events.
 
 ## Project layout
 
