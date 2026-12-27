@@ -1,59 +1,150 @@
--- Install this Script and the src ModuleScripts in ServerScriptService.
--- Tag NPC rigs HKEnemy, lights HKLight, and optional patrol parts HKPatrol.
-local CollectionService=game:GetService("CollectionService")
-local Runtime=require(script.Parent:WaitForChild("HorrorKit"):WaitForChild("EncounterRuntime"))
-local runtime=Runtime.new({BuildSeconds=25,PeakSeconds=12,RecoverySeconds=22,EventInterval=8})
-local function register(model)
- if not model:IsA("Model") or runtime.enemies[model] then return end
- if not model:FindFirstChildOfClass("Humanoid") or not model:FindFirstChild("HumanoidRootPart") then return end
- local blind=model:GetAttribute("Blind")==true
- local points={}
- if not blind then
-  for _,p in ipairs(CollectionService:GetTagged("HKPatrol")) do
-   if p:IsA("BasePart") then table.insert(points,p.Position) end
-  end
- end
- runtime:AddEnemy(model,{Blind=blind,PatrolPoints=points,Damage=blind and 25 or 70,HearingRange=65,VisionRange=60,ChaseSpeed=19,WalkSpeed=8})
+-- ServerScriptService Script. Put the HorrorKit ModuleScripts in a sibling folder.
+local Tags = game:GetService("CollectionService")
+local Runtime = require(script.Parent:WaitForChild("HorrorKit"):WaitForChild("EncounterRuntime"))
+
+local runtime = Runtime.new({
+    BuildSeconds = 25,
+    PeakSeconds = 12,
+    RecoverySeconds = 22,
+    EventInterval = 8,
+    QuietSpeed = 6,
+})
+
+local function points(tag, className)
+    local result = {}
+    for _, item in ipairs(Tags:GetTagged(tag)) do
+        if item:IsA(className) and item:IsDescendantOf(workspace) then
+            table.insert(result, item)
+        end
+    end
+    return result
 end
-for _,model in ipairs(CollectionService:GetTagged("HKEnemy")) do register(model) end
-CollectionService:GetInstanceAddedSignal("HKEnemy"):Connect(register)
-CollectionService:GetInstanceRemovedSignal("HKEnemy"):Connect(function(model)
- runtime.enemies[model]=nil
- local h=model:FindFirstChildOfClass("Humanoid")
- local root=model:FindFirstChild("HumanoidRootPart")
- if h and root then h:MoveTo(root.Position) end
+
+local function register(model)
+    local blind = model:GetAttribute("Blind") == true
+    local patrol = {}
+    if not blind then
+        for _, part in ipairs(points("HKPatrol", "BasePart")) do
+            table.insert(patrol, part.Position)
+        end
+    end
+    runtime:AddEnemy(model, {
+        Blind = blind,
+        PatrolPoints = patrol,
+        Damage = blind and 25 or 70,
+        HearingRange = 65,
+        VisionRange = 60,
+        ChaseSpeed = 19,
+        WalkSpeed = 8,
+    })
+end
+
+-- Models can be tagged before entering Workspace or before their rigs are ready.
+local watched = {}
+local function watch(model)
+    if watched[model] or not model:IsA("Model") then
+        return
+    end
+    local function refresh()
+        if not watched[model] then
+            return
+        end
+        local h = model:FindFirstChildOfClass("Humanoid")
+        local root = model:FindFirstChild("HumanoidRootPart")
+        local ready = model:IsDescendantOf(workspace) and h and h.Health > 0
+            and root and root:IsA("BasePart")
+        local brain = runtime.enemies[model]
+        if brain and (not ready or brain.humanoid ~= h or brain.root ~= root) then
+            runtime:RemoveEnemy(model)
+        end
+        if ready and not runtime.enemies[model] then
+            register(model)
+        end
+    end
+    watched[model] = {
+        model.AncestryChanged:Connect(refresh),
+        model.ChildAdded:Connect(refresh),
+        model.ChildRemoved:Connect(refresh),
+    }
+    refresh()
+end
+
+local function unwatch(model)
+    for _, connection in ipairs(watched[model] or {}) do
+        connection:Disconnect()
+    end
+    watched[model] = nil
+    runtime:RemoveEnemy(model)
+end
+
+local added = Tags:GetInstanceAddedSignal("HKEnemy"):Connect(watch)
+local removed = Tags:GetInstanceRemovedSignal("HKEnemy"):Connect(unwatch)
+for _, model in ipairs(Tags:GetTagged("HKEnemy")) do
+    watch(model)
+end
+
+local activeLight, original
+local function restoreLight()
+    if activeLight and activeLight.Parent then
+        activeLight.Brightness = original
+    end
+    activeLight = nil
+end
+
+runtime:RegisterEvent({
+    Id = "LightDisturbance", Phase = "Build", Cooldown = 25, Weight = 2,
+    Run = function()
+        local lights = {}
+        for _, light in ipairs(points("HKLight", "Light")) do
+            if light.Enabled then
+                table.insert(lights, light)
+            end
+        end
+        if #lights == 0 then
+            return
+        end
+        local light = lights[math.random(#lights)]
+        activeLight, original = light, light.Brightness
+        for _ = 1, 4 do
+            if not runtime.running or not light.Parent then
+                break
+            end
+            light.Brightness = original * 0.08
+            task.wait(0.12)
+            if not runtime.running or not light.Parent then
+                break
+            end
+            light.Brightness = original
+            task.wait(0.18)
+        end
+        restoreLight()
+    end,
+})
+
+runtime:RegisterEvent({
+    Id = "PhantomNoise", Phase = "Peak", Cooldown = 30, MaxPressure = 0.5,
+    Run = function()
+        local markers = points("HKScarePoint", "BasePart")
+        if #markers == 0 then
+            return
+        end
+        local marker = markers[math.random(#markers)]
+        local sound = marker:FindFirstChildOfClass("Sound")
+        if sound then
+            sound:Play()
+        end
+        -- A marker is a distraction. Only a player's own sound can identify them.
+        runtime.bus:Emit(marker.Position, 45, marker)
+    end,
+})
+
+script.Destroying:Connect(function()
+    added:Disconnect()
+    removed:Disconnect()
+    for model in pairs(watched) do
+        unwatch(model)
+    end
+    runtime:Destroy()
+    restoreLight()
 end)
-runtime:RegisterEvent({
- Id="LightDisturbance",Phase="Build",Cooldown=25,Weight=2,
- Run=function()
-  local lights={}
-  for _,light in ipairs(CollectionService:GetTagged("HKLight")) do
-   if light:IsA("Light") and light.Enabled then table.insert(lights,light) end
-  end
-  if #lights==0 then return end
-  local light=lights[math.random(1,#lights)]
-  local original=light.Brightness
-  for _=1,4 do
-   if not light.Parent then return end
-   light.Brightness=original*0.08
-   task.wait(0.12)
-   if not light.Parent then return end
-   light.Brightness=original
-   task.wait(0.18)
-  end
- end
-})
-runtime:RegisterEvent({
- Id="PhantomNoise",Phase="Peak",Cooldown=30,MaxPressure=0.5,
- Run=function()
-  local points=CollectionService:GetTagged("HKScarePoint")
-  if #points==0 then return end
-  local point=points[math.random(1,#points)]
-  if not point:IsA("BasePart") then return end
-  local sound=point:FindFirstChildOfClass("Sound")
-  if sound then sound:Play() end
-  runtime.bus:Emit(point.Position,45,point)
- end
-})
 runtime:Start()
-script.Destroying:Connect(function() runtime:Stop() end)

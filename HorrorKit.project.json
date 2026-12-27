@@ -1,0 +1,13 @@
+{
+  "name": "HorrorKit",
+  "tree": {
+    "$className": "Folder",
+    "EncounterRuntime": { "$path": "src/EncounterRuntime.lua" },
+    "Director": { "$path": "src/Director.lua" },
+    "NoiseBus": { "$path": "src/NoiseBus.lua" },
+    "TacticalBrain": { "$path": "src/TacticalBrain.lua" },
+    "Navigator": { "$path": "src/Navigator.lua" },
+    "EnemyBrain": { "$path": "src/EnemyBrain.lua" },
+    "Atmosphere": { "$path": "src/Atmosphere.lua" }
+  }
+}
