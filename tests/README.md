@@ -21,6 +21,10 @@ If your Lua 5.4 executable is named `lua`, use `lua tests/run.lua`. No external 
 | Navigation | Jump actions, blocked and failed routes, delayed results, redirects and shutdown |
 | Runtime | Quiet movement, teleport filtering, pressure, restart, deregistration and event timing |
 
+## Studio editor simulation
+
+Run `lua5.4 tests/studio.lua` to exercise the [editor fixture](studio.lua). It runs the plugin button handlers, checks edit-mode and duplicate-install guards, tests invalid input and selection changes, then starts the tagged server example with the saved rig settings and grouped patrol markers. Studio rendering, undo history, plugin permissions and actual place loading require engine checks.
+
 ## Optional stress run
 
 Run `lua5.4 tests/stress.lua` from the same directory. This [simulation](stress.lua) cycles 16 enemies and four players through 4,096 updates with stuns, respawns, failed routes and restarts. It checks bounds on pending jobs and sounds, then asserts that every mock path and connection is released after shutdown. The result measures resource cleanup in the fixtures. Profile actual server performance separately.
