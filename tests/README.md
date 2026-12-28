@@ -15,6 +15,8 @@ If your Lua 5.4 executable is named `lua`, use `lua tests/run.lua`. No external 
 | Area | Regression checks |
 | --- | --- |
 | Hearing | Silence, attributable footsteps, decoys, bystanders, cue expiry and respawn |
+| Pursuit | Exposed heads, competing cues, observed motion, failed searches, reacquisition and expiry |
+| Work per tick | One player list shared by 16 rigs, skip rays for candidates who cannot win |
 | Combat | Sight angle, windup, wall and range checks, target changes, cooldown and stun |
 | Navigation | Jump actions, blocked and failed routes, delayed results, redirects and shutdown |
 | Runtime | Quiet movement, teleport filtering, pressure, restart, deregistration and event timing |
@@ -40,7 +42,9 @@ Use a server with two clients, the [tagged integration](../examples/Ward13Integr
 | --- | --- |
 | Stand quietly beside a listener while the other player runs past | The listener moves toward the footsteps. The silent player takes no damage. |
 | Shut a queryable door during windup | The hit is cancelled. A reachable alternate path can be selected. |
-| Break sight at a corner and move away quietly | The hunter searches the last known area and eventually resumes patrol. |
+| Hide behind a low counter with your head exposed | The hunter continues pursuit but cannot strike through the counter. |
+| Round a corner at speed, then turn quietly behind cover | The hunter visits the last observation, checks the earlier heading, sweeps and eventually resumes patrol. |
+| Emit a distraction immediately after sight loss and another two seconds later | Only the second can redirect the hunter with default settings. |
 | Stun while a route is computing, then remove the tag | Old movement commands never restart. Reapplying the tag creates a fresh brain. |
 | Put a jump or stairs between a rig and a goal | The rig traverses the route if the agent dimensions and map permit it. |
 | Run with the expected peak NPC and player counts | Inspect server frame time, path requests and memory before choosing final tuning. |
