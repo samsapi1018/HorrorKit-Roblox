@@ -2,6 +2,10 @@
 
 ## Run all local checks
 
+Run `python3 tools/check.py` with Lua 5.4 and Python 3.9+ installed. The [runner](../tools/check.py) checks the simulations, both Studio packages and local documentation links. To select a specific Lua executable, set the `LUA` environment variable to its absolute path.
+
+To run individual checks, use these commands from the repository root.
+
 ```sh
 lua5.4 tests/run.lua
 lua5.4 tests/stress.lua
@@ -10,7 +14,7 @@ lua5.4 tests/showcase.lua
 python3 tools/build_studio.py --check
 ```
 
-Use Lua 5.4 and Python 3.9+ from the repository root. After editing any packaged source, run `python3 tools/build_studio.py` and commit the refreshed XML files. The [builder](../tools/build_studio.py) checks embedded sources and enabled entry points.
+After editing any packaged source, run `python3 tools/build_studio.py` and commit the refreshed XML files. The [builder](../tools/build_studio.py) checks embedded sources and enabled entry points.
 
 ## Local server simulations
 

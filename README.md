@@ -54,7 +54,7 @@ Existing places can keep importing [EnemyBrain](src/EnemyBrain.lua). Install its
 
 ## Verification
 
-Run the [local checks](tests/README.md) from the repository root with Lua 5.4 and Python 3.9+. The suites exercise the server modules, Studio editor callbacks and arena with simulated services. Plugin loading, physics, navigation meshes and multiplayer timing still need [Studio playtesting](tests/README.md#roblox-studio).
+Run `python3 tools/check.py` from the repository root with Lua 5.4 and Python 3.9+. See the [test guide](tests/README.md) for individual checks. The suites exercise the server modules, Studio editor callbacks and arena with simulated services. Plugin loading, physics, navigation meshes and multiplayer timing still need [Studio playtesting](tests/README.md#roblox-studio).
 
 [Contributing](CONTRIBUTING.md) · [License](LICENSE) · [Example scripts](examples/README.md)
 
