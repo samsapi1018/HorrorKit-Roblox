@@ -1,6 +1,8 @@
 # Install the server runtime
 
-## Studio setup
+For a prebuilt example and visual editor, see the [Studio guide](studio.md).
+
+## Manual setup
 
 1. Create a Folder named `HorrorKit` in ServerScriptService.
 2. Make one ModuleScript per file in the [server module list](../src/README.md), using the filename without `.lua`. Paste the matching source into each module. Keep them together in that folder.
