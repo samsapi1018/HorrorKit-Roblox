@@ -29,6 +29,12 @@ Press **Play** and let spawn protection expire. Stand still behind the listener,
 
 For a tagged map, use the [server integration](examples/Ward13Integration.server.lua) in place of the snippet. Run one controller per rig.
 
+## Ward 13 Studio DevKit
+
+Try the [Studio test place](devkit/dist/Ward13Benchmark.rbxlx) or [install the local plugin](devkit/README.md). Ride a mountain pass, wake up in separate cells and restore power while a blind listener tracks noise. Press **F4** during a Studio test to see its last known position, route and response to footsteps.
+
+The [DevKit](devkit/README.md) includes nine editor tabs, an optional runtime, a two-player checkpoint system and an offline installer. The generated place builds its scenery when you press **Play**. This preview still needs [engine and multiplayer verification](devkit/docs/testing.md).
+
 ## What ships
 
 | Module | What it does |

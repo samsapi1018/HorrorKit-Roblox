@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.lua text eol=lf
+*.rbxmx text eol=lf linguist-generated=true
+*.rbxlx text eol=lf linguist-generated=true
