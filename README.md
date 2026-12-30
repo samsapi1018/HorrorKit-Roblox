@@ -4,7 +4,15 @@ Give Roblox enemies a reason to chase, and players a way to escape. A sighted hu
 
 HorrorKit is an MIT-licensed Luau toolkit. Combat, perception, pathfinding and encounter pacing run on the server. The [flashlight](docs/flashlight.md) is a separate client module.
 
-**Development preview** · [Install](docs/director.md) · [Tune an enemy](docs/enemies.md) · [Run the tests](tests/README.md) · [Roadmap](ROADMAP.md)
+**Development preview** · [Studio setup](docs/studio.md) · [Manual install](docs/director.md) · [Tune an enemy](docs/enemies.md) · [Run the tests](tests/README.md) · [Roadmap](ROADMAP.md)
+
+## Try it in Studio
+
+1. Download [HorrorKitShowcase.rbxlx](examples/HorrorKitShowcase.rbxlx) with **Download raw file**, open it in Roblox Studio and press **Play**.
+2. Run past the amber visor and press **Left Ctrl** to walk quietly. Watch the listener check your last footstep. Break sight with the red visor to see a directional search.
+3. Collect the three amber fuses and reach the green exit. See [controls and multiplayer](examples/README.md).
+
+To add enemies to your own place, install the [local Studio plugin](studio/HorrorKitStudio.rbxmx). Open **Enemy setup**, click **Install runtime**, then select a rig to edit its settings. [Setup and upgrade guide](docs/studio.md).
 
 ## Add a listener
 
@@ -40,6 +48,7 @@ The [DevKit](devkit/README.md) includes nine editor tabs, an optional runtime, a
 | Module | What it does |
 | --- | --- |
 | [EncounterRuntime](src/EncounterRuntime.lua) | Samples movement, tracks exposed players and manages NPC lifetimes |
+| [EnemySettings](src/EnemySettings.lua) | Shares hunter and listener settings between the editor and tagged rigs |
 | [TacticalBrain](src/TacticalBrain.lua) | Selects targets, investigates sounds, searches and rechecks melee hits |
 | [Navigator](src/Navigator.lua) | Follows waypoints, handles jumps and retries blocked routes |
 | [NoiseBus](src/NoiseBus.lua) | Shares bounded sound events with independent cursors for each listener |
@@ -51,7 +60,7 @@ Existing places can keep importing [EnemyBrain](src/EnemyBrain.lua). Install its
 
 ## Verification
 
-Run `lua5.4 tests/run.lua` from the repository root. The suite executes the server modules with simulated Roblox services. Real physics, navigation meshes and multiplayer timing still need [Studio playtesting](tests/README.md#roblox-studio).
+Run `python3 tools/check.py` from the repository root with Lua 5.4 and Python 3.9+. See the [test guide](tests/README.md) for individual checks. The suites exercise the server modules, Studio editor callbacks and arena with simulated services. Plugin loading, physics, navigation meshes and multiplayer timing still need [Studio playtesting](tests/README.md#roblox-studio).
 
 [Contributing](CONTRIBUTING.md) · [License](LICENSE) · [Example scripts](examples/README.md)
 
