@@ -1,6 +1,8 @@
 -- ServerScriptService Script. Put the HorrorKit ModuleScripts in a sibling folder.
 local Tags = game:GetService("CollectionService")
-local Runtime = require(script.Parent:WaitForChild("HorrorKit"):WaitForChild("EncounterRuntime"))
+local kit = script.Parent:WaitForChild("HorrorKit")
+local Runtime = require(kit:WaitForChild("EncounterRuntime"))
+local Settings = require(kit:WaitForChild("EnemySettings"))
 
 local runtime = Runtime.new({
     BuildSeconds = 25,
@@ -21,22 +23,20 @@ local function points(tag, className)
 end
 
 local function register(model)
-    local blind = model:GetAttribute("Blind") == true
-    local patrol = {}
-    if not blind then
+    local options, invalid = Settings.read(model)
+    if #invalid > 0 then
+        warn("HorrorKit using defaults for", model, table.concat(invalid, ", "))
+    end
+    options.PatrolPoints = {}
+    if not options.Blind then
+        local group = model:GetAttribute("HKPatrolGroup")
         for _, part in ipairs(points("HKPatrol", "BasePart")) do
-            table.insert(patrol, part.Position)
+            if group == nil or group == "" or part:GetAttribute("HKPatrolGroup") == group then
+                table.insert(options.PatrolPoints, part.Position)
+            end
         end
     end
-    runtime:AddEnemy(model, {
-        Blind = blind,
-        PatrolPoints = patrol,
-        Damage = blind and 25 or 70,
-        HearingRange = 65,
-        VisionRange = 60,
-        ChaseSpeed = 19,
-        WalkSpeed = 8,
-    })
+    runtime:AddEnemy(model, options)
 end
 
 -- Models can be tagged before entering Workspace or before their rigs are ready.

@@ -1,6 +1,8 @@
 # Install the server runtime
 
-## Studio setup
+For a prebuilt example and visual editor, see the [Studio guide](studio.md).
+
+## Manual setup
 
 1. Create a Folder named `HorrorKit` in ServerScriptService.
 2. Make one ModuleScript per file in the [server module list](../src/README.md), using the filename without `.lua`. Paste the matching source into each module. Keep them together in that folder.
@@ -11,16 +13,22 @@ If you use Rojo, you can build a server folder instead of copying the modules. F
 
 ## Tagged integration
 
+When upgrading from an earlier checkout, add [EnemySettings](../src/EnemySettings.lua) alongside the other modules before updating the [tagged script](../examples/Ward13Integration.server.lua). The standalone brain and runtime still accept options directly.
+
 Put the tags on objects in Workspace. The script supplies movement sounds and two encounter events. You supply the map and rigs.
 
 | Tag | Object | Behavior |
 | --- | --- | --- |
-| `HKEnemy` | NPC Model | A hunter deals 70 damage. Set the boolean attribute `Blind` to true for a listener that deals 25. |
+| `HKEnemy` | NPC Model | The hunter preset deals 70 damage. A boolean `Blind` set to true selects the listener preset with 25 damage. |
 | `HKPatrol` | BasePart | Sighted rigs collect these positions when registered. |
 | `HKLight` | Enabled Light | A Build event briefly dims and restores a selected light. |
 | `HKScarePoint` | BasePart with optional Sound | A Peak event emits a distraction at this position. |
 
-Make invisible marker parts anchored, non-colliding and non-queryable so they do not obscure vision. Set attributes and place patrol markers before registering rigs. Remove and reapply the enemy tag to pick up configuration changes. If different enemies need different floors, pass individual patrol lists through `AddEnemy`. Patrol lists alone do not constrain pursuit.
+Make invisible marker parts anchored, non-colliding and non-queryable so they do not obscure vision. Set attributes and place patrol markers before registering rigs. Remove and reapply the enemy tag to pick up configuration changes. To assign a route per floor, put the same string attribute `HKPatrolGroup` on the hunter and its patrol markers, for example `Upper`. A missing or empty group on a hunter includes every marker. Listeners ignore patrol points. Grouping affects patrol only. A chase can cross floors.
+
+### Rig attributes
+
+The [settings table](../src/EnemySettings.lua) defines the available fields, defaults and editor bounds. The tagged integration reads numeric model attributes with an `HK` prefix, such as `HKDamage`, `HKHearingRange` and `HKSearchRadius`. Missing fields use the preset. Invalid fields fall back individually and produce a server warning. `Blind` remains an unprefixed boolean. These attributes affect the tagged integration. Custom calls to `AddEnemy` can pass `EnemySettings.read(model)` or supply their own [options](enemies.md).
 
 ## Runtime lifecycle
 

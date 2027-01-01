@@ -39,7 +39,7 @@ end
 
 -- Choose the strongest audible event. Newer events win ties, including within a tick.
 -- Pass a cursor to skip consumed events without consuming them for other listeners.
-function NoiseBus:Hear(position, range, maxAge, ignore, afterId, minTime)
+function NoiseBus:Hear(position, range, maxAge, ignore, afterId, minTime, onlyCharacter)
     local now = os.clock()
     while self.items[1] and now - self.items[1].time > 10 do
         table.remove(self.items, 1)
@@ -50,7 +50,8 @@ function NoiseBus:Hear(position, range, maxAge, ignore, afterId, minTime)
         if afterId and event.id <= afterId then break end
         local age = now - event.time
         if age > maxAge or (minTime and event.time < minTime) then break end
-        if ignore == nil or event.source ~= ignore then
+        if (ignore == nil or event.source ~= ignore)
+            and (not onlyCharacter or event.character == onlyCharacter) then
             local reach = math.min(range, event.radius)
             local distance = (position - event.position).Magnitude
             if reach > 0 and distance < reach then

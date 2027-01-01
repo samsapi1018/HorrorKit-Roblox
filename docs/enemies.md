@@ -13,12 +13,20 @@ The tactical defaults include a short windup, a 70-stud sight range, 12 seconds 
 | Stand still in full view | Can acquire a target within its field of view | Remains idle without a cue |
 | Run behind cover | Investigates footsteps or searches the last seen area | Rushes to the recorded footstep |
 | Move quietly after making noise | Can reacquire by sight | Keeps the old destination until arrival or expiry |
-| Trigger a distant decoy | Investigates if no target is visible | Investigates the decoy without identifying a player |
+| Trigger a distant decoy | Investigates after visual priority expires | Investigates the decoy without identifying a player |
 | Break contact during windup | Losing sight or range interrupts the swing | Leaving the cue area or blocking the hit interrupts the swing |
 
-Sighted selection favors close, injured targets and gives a small preference to the current target. A valid swing stays on the same victim. Pursuit predicts up to eight studs of horizontal motion, falling back to the observed position if pathfinding fails. Search samples nearby positions until memory expires.
+Sighted selection favors close, injured targets and gives a small preference to the current target. A valid swing stays on the same victim. Pursuit predicts up to eight studs of horizontal motion, falling back to the observed position if pathfinding fails. After a blocked torso ray, the hunter can still see an exposed head within the same cone and range. It needs a clear line to the torso to land a hit.
 
-The listener has no visual target selection. It can hit only a current, living player whose own recent cue is near both the listener and that player. The server checks the path of the strike with a ray. A wall can block a strike even when the listener hears through it. An earlier character's sounds cannot damage a respawned character. Cooldown belongs to the attacker across target switches.
+## Search after losing sight
+
+A hunter heads to the last observation first. For the next 1.25 seconds it can follow footsteps from that same character, even if a louder decoy fires. The priority window starts at the last sighting. Footsteps can refresh location memory but cannot extend visual priority. Once it expires, a new decoy can redirect the hunter. Set `SightPrioritySeconds = 0` to allow immediate distractions.
+
+At the clue, the first search point lies along the last observed horizontal velocity or the direction between two sounds from one character. Without a direction the hunter starts at a random angle. It checks alternating sides, widens the sweep and rotates the next circuit. Arrival, three seconds or two navigation failures advance the search. The sweep never reads a hidden character's new position or velocity. Search points stay within `SearchRadius` of the clue. Paths to those points may extend outside that radius. Seeing the player again starts a fresh pursuit. Memory expiry returns the hunter to patrol or idle.
+
+## Listener combat
+
+The listener has no visual target selection. A strike must land before memory expires and within the sound attack window. It can hit only a current, living player whose own recent cue is near both the listener and that player. The server checks the path of the strike with a ray. A wall can block a strike even when the listener hears through it. An earlier character's sounds cannot damage a respawned character. Cooldown belongs to the attacker across target switches.
 
 ## Sounds
 
@@ -32,7 +40,7 @@ runtime.bus:Emit(alarm.Position, 45, alarm)
 
 Pass a Player or its current character for an attributable sound. Use a prop or omit the source for a decoy. An event is an AI signal. Play any corresponding audio separately. Keep source identity, location and radius under server control.
 
-`NoiseBus:Hear(position, range, maxAge, ignore, afterId, minTime)` returns the strongest eligible event or nil. The last three arguments are optional. Each brain consumes new cues independently, favoring nearby and recent ones. The bus holds at most 128 events, caps radius at 150 studs and ignores events older than 10 seconds. Brains sample the last three seconds. `Clear()` empties the buffer without reusing event IDs.
+`NoiseBus:Hear(position, range, maxAge, ignore, afterId, minTime, onlyCharacter)` returns the strongest eligible event or nil. The last four arguments are optional. Pass a character Model as `onlyCharacter` to filter by the emitting life before scoring cues. Each brain consumes new cues independently, favoring nearby and recent ones. The bus holds at most 128 events, caps radius at 150 studs and ignores events older than 10 seconds. Brains sample the last three seconds. `Clear()` empties the buffer without reusing event IDs.
 
 ## Per-rig options
 
@@ -44,6 +52,8 @@ Pass these to `runtime:AddEnemy(rig, options)`. Distances are in studs, speeds i
 | `VisionRange`, `FOV` | 70, 110 | Sight distance and full viewing angle in degrees |
 | `HearingRange` | 75 | Maximum audible distance, also limited by the emitted radius |
 | `MemorySeconds` | 12 | How long to follow a location without new evidence |
+| `SightPrioritySeconds` | 1.25 | Ignore unrelated sounds after losing sight, up to the memory deadline |
+| `SearchRadius` | 14 | Maximum horizontal sweep radius. Zero holds at the clue. |
 | `SoundAttackSeconds` | 1.25 | Maximum cue age at impact and duration of a listener's rush |
 | `AttackRange`, `Damage` | 4, 25 | Maximum melee distance and damage per hit |
 | `Windup`, `AttackCooldown` | 0.45, 2 | Delay before a strike and minimum time between hits |

@@ -45,7 +45,8 @@ end)
 
 test("invalid tuning is rejected at registration", function()
     local npc, rt = world.rig(0), Runtime.new()
-    for _, config in ipairs({ { Damage = -2 }, { WalkSpeed = math.huge }, { PatrolPoints = { 1 } } }) do
+    for _, config in ipairs({ { Damage = -2 }, { SearchRadius = -1 }, { SightPrioritySeconds = math.huge },
+        { WalkSpeed = math.huge }, { PatrolPoints = { 1 } } }) do
         assert(not pcall(rt.AddEnemy, rt, npc, config))
         eq(rt.enemies[npc], nil)
     end
@@ -322,6 +323,231 @@ test("a full sound buffer evicts oldest events", function()
     for _ = 1, 128 do bus:Emit(v(100), 15) end
     eq(bus:Hear(v(0), 20, 3), nil)
     assert(bus:Hear(v(100), 20, 3))
+end)
+
+test("a visible head permits pursuit but never a strike through cover", function()
+    local b, h, p = encounter({ Windup = 0 })
+    local character = p.Character
+    local head = world.rig(0).HumanoidRootPart
+    head.Parent, head.Position = character, v(2, 2)
+    character.Head = head
+    local wall = world.rig(1)
+    world.raycast = function(_, direction)
+        if direction.Y < 1 then return { Instance = wall } end
+    end
+    tick(b)
+    eq(b:Visible(character), true)
+    eq(b.state, "Chase")
+    eq(h.Health, 100)
+    world.raycast = nil
+    tick(b)
+    eq(h.Health, 75)
+end)
+
+test("cover, range and facing still constrain the second sight ray", function()
+    local b, _, p = encounter({ VisionRange = 12 }, 10)
+    local ch = p.Character
+    local head = world.rig(0).HumanoidRootPart
+    head.Parent, ch.Head = ch, head
+    world.wall = world.rig(1)
+    head.Position = v(10, 2)
+    eq(b:Visible(ch), false)
+    eq(world.rays, 2)
+    head.Position = v(10, 10)
+    eq(b:Visible(ch), false)
+    eq(world.rays, 3)
+    ch.HumanoidRootPart.Position, head.Position = v(-5), v(-5, 2)
+    eq(b:Visible(ch), false)
+    eq(world.rays, 3)
+end)
+
+test("a fresh sighting wins over a decoy, then distractions work again", function()
+    local b, _, p, bus = encounter({ SightPrioritySeconds = 1 }, 20)
+    tick(b)
+    world.wall = world.rig(5)
+    bus:Emit(v(-5), 60)
+    tick(b)
+    eq(b.state, "Search")
+    eq(b.goal.X, 20)
+    tick(b, 0.8)
+    eq(b.goal.X, 20) -- the rejected sound cannot replay
+    bus:Emit(v(-12), 60)
+    tick(b)
+    eq(b.state, "Investigate")
+    eq(b.goal.X, -12)
+end)
+
+test("filter by emitting life before scoring competing sounds", function()
+    local b, _, p, bus = encounter({ SightPrioritySeconds = 2 }, 20)
+    tick(b)
+    world.wall = world.rig(5)
+    bus:Emit(v(24), 40, p)
+    bus:Emit(v(1), 100, world.player(1))
+    tick(b)
+    eq(b.state, "Investigate")
+    eq(b.goal.X, 24)
+    p.Character = world.rig(10)
+    bus:Emit(v(10), 100, p)
+    tick(b)
+    eq(b.goal.X, 24)
+end)
+
+test("zero sight priority restores immediate diversion", function()
+    local b, _, _, bus = encounter({ SightPrioritySeconds = 0 }, 20)
+    tick(b)
+    world.wall = world.rig(5)
+    bus:Emit(v(-11), 60)
+    tick(b)
+    eq(b.goal.X, -11)
+end)
+
+test("check the last sighting then sweep along recorded motion, never hidden motion", function()
+    local b, _, p = encounter({ SearchRadius = 10 }, 20)
+    local root = p.Character.HumanoidRootPart
+    root.AssemblyLinearVelocity = v(0, 6, 14)
+    tick(b)
+    world.wall = world.rig(10)
+    root.Position, root.AssemblyLinearVelocity = v(50), v(-20)
+    tick(b)
+    eq(b.goal.X, 20)
+    eq(b.goal.Z, 0)
+    b.root.Position = v(20)
+    tick(b)
+    local first = b.goal
+    assert(first.Z > 3 and first.Z <= 10)
+    eq(first.Y, 0)
+    assert(math.abs(first.X - 20) < 0.001)
+    b.root.Position = first
+    tick(b)
+    assert((b.goal - first).Magnitude > 3)
+    assert((b.goal - v(20)).Magnitude <= 10.001)
+    b:Stun(0.5)
+    tick(b, 0.75)
+    eq(b.state, "Idle")
+    eq(b.goal, nil)
+end)
+
+test("failed searches change sectors without refreshing the memory deadline", function()
+    local b, _, _, bus = encounter({ MemorySeconds = 3, SearchRadius = 9 }, -15)
+    world.noPath = true
+    bus:Emit(v(0), 35)
+    tick(b, 0)
+    local first = b.goal
+    tick(b, 0.5)
+    tick(b, 0.5)
+    assert((b.goal - first).Magnitude > 3)
+    assert(b.goal.Magnitude <= 9.001)
+    tick(b, 2)
+    eq(b.state, "Idle")
+    eq(b.goal, nil)
+end)
+
+test("a zero radius holds at the last clue without generating search paths", function()
+    local b, _, _, bus = encounter({ SearchRadius = 0 }, -15)
+    bus:Emit(v(0), 30)
+    tick(b)
+    eq(b.state, "Search")
+    eq(b.goal, nil)
+    eq(#world.paths, 0)
+end)
+
+test("memory expiry also ends a blind swing with a longer sound window", function()
+    local b, h, p, bus = encounter({ Blind = true, MemorySeconds = 0.4, Windup = 0.5 })
+    bus:Emit(v(2), 40, p)
+    tick(b, 0)
+    eq(b.state, "Attack")
+    tick(b, 0.5)
+    eq(h.Health, 100)
+    eq(b.state, "Idle")
+end)
+
+test("a runtime tick lists players once for all hunters and listeners", function()
+    local rt, p = Runtime.new(), world.player(2)
+    for i = 1, 16 do rt:AddEnemy(world.rig(0), { Blind = i % 2 == 0 }) end
+    rt.bus:Emit(v(2), 30, p)
+    rt:Start()
+    eq(world.playerLists, 1)
+    advance(0.25)
+    eq(world.playerLists, 2)
+    rt:Destroy()
+end)
+
+test("weaker distant targets cost no extra rays after a clear top choice", function()
+    local b = encounter({}, 2)
+    for i = 1, 16 do world.player(10 + i) end
+    tick(b)
+    eq(b.state, "Attack")
+    eq(world.rays, 1)
+end)
+
+test("a hunter cancels windup if only the head remains visible", function()
+    local b, h, p = encounter({})
+    local ch, wall = p.Character, world.rig(1)
+    local head = world.rig(0).HumanoidRootPart
+    head.Parent, head.Position, ch.Head = ch, v(2, 2), head
+    tick(b)
+    eq(b.state, "Attack")
+    world.raycast = function(_, direction)
+        if direction.Y == 0 then return { Instance = wall } end
+    end
+    tick(b, 0.5)
+    eq(b.state, "Chase")
+    world.raycast = nil
+    tick(b)
+    eq(h.Health, 100)
+    tick(b, 0.5)
+    eq(h.Health, 75)
+end)
+
+test("two footsteps from one hidden life give a direction without revealing its destination", function()
+    local b, _, p, bus = encounter({ SearchRadius = 12 }, -15)
+    bus:Emit(v(-13), 50, p.Character)
+    tick(b)
+    bus:Emit(v(-13, 0, -3), 50, p)
+    tick(b)
+    b.root.Position = v(-13, 0, -3)
+    p.Character.HumanoidRootPart.Position = v(-50, 0, 90)
+    tick(b)
+    eq(b.state, "Search")
+    eq(b.goal.X, -13)
+    assert(b.goal.Z < -3 and b.goal.Z >= -15)
+end)
+
+test("reacquisition discards the previous direction and destination", function()
+    local b, _, p = encounter({ SearchRadius = 10 }, 20)
+    local root = p.Character.HumanoidRootPart
+    root.AssemblyLinearVelocity = v(10)
+    tick(b)
+    world.wall = world.rig(25)
+    root.Position = v(30)
+    b.root.Position = v(20)
+    tick(b)
+    assert(b.goal.X > 20)
+    world.wall = nil
+    root.Position, root.AssemblyLinearVelocity = v(30), v(-10)
+    tick(b)
+    eq(b.state, "Chase")
+    world.wall = world.rig(25)
+    root.Position = v(20)
+    b.root.Position = v(30)
+    tick(b)
+    assert(b.goal.X < 30 and b.goal.X > 20)
+end)
+
+test("leaving the server invalidates a player in a shared roster", function()
+    local b, h, p = encounter({ Windup = 0 })
+    p.Parent = nil
+    b:Step({ p })
+    eq(b.state, "Idle")
+    eq(h.Health, 100)
+end)
+
+test("a nearer visible player can still beat a distant visible player", function()
+    local b, h = encounter({ Windup = 0 }, 20)
+    local near = world.player(2)
+    tick(b)
+    eq(h.Health, 100)
+    eq(near.Character.Humanoid.Health, 75)
 end)
 
 local function navigator()
