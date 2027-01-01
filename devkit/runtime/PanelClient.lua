@@ -43,7 +43,7 @@ function Panel.start(remote)
     box.BorderSizePixel=0
     box.Position=UDim2.fromOffset(10,44)
     box.Size=UDim2.new(1,-20,1,-56)
-    box.CanvasSize=UDim2.fromOffset(0,504)
+    box.CanvasSize=UDim2.fromOffset(0,552)
     box.ScrollBarThickness=4
     box.Visible=false
     box.Parent=gui
@@ -103,6 +103,8 @@ function Panel.start(remote)
         message.Text="Logged this sample to client Output."
     end)
     text(box,"TextLabel","Blue sight    /    Gold hearing    /    Green path\nRed memory    /    Closest rig within 350 studs",12,345,280,39)
+    action("Preview scare",0,10,send("previewCue"))
+    action("Reset all cues",1,10,send("resetCues"))
     local function report(kind,p)
         if kind=="notice" then message.Text=tostring(p) return end
         if kind~="probe" or not box.Visible then return end
@@ -110,7 +112,7 @@ function Panel.start(remote)
         avatar.Text=Metrics.avatar(player)
         frames.Text=("%.1f FPS   /   p95 %.1f ms\n%d of %d frames over 33.3 ms"):format(fps,tail,bad,n)
         director.Text=("%s   /   %.0f%% tension   /   %d rigs\n%s   /   %d noises"):format(
-            p.active and p.phase or "Paused",p.tension*100,p.count,p.last,p.sounds)
+            p.active and p.phase or "Paused",p.tension*100,p.count,p.last.." / "..(p.cues or 0).." cues",p.sounds)
         local a=p.actor
         if not a then enemy.Text="No registered rig nearby" clear() return end
         enemy.Text=("%s   /   %s   /   %.0f studs\nTarget %s   /   Memory %s\n%d route failures   /   %d nodes"):format(

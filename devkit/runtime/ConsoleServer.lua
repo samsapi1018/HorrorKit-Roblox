@@ -55,7 +55,11 @@ function Console.start(state)
         if now-s.last<0.35 then return end
         s.last=now
         local result
-        if command=="retry" then result=Play:Fail()
+        if command=="previewCue" and state.previewMachine then result=state.previewMachine(p)
+        elseif command=="resetCues" and state.resetMachines then
+            state.resetMachines()
+            result="Rearmed all machines and restored level outputs."
+        elseif command=="retry" then result=Play:Fail()
         elseif command=="restart" then result=Play:Restart()
         elseif command=="chapter" and type(value)=="string" and #value<=40 then result=Play:SetCheckpoint(value)
         elseif command=="spawn" then result=simulate(p,value)
@@ -78,7 +82,7 @@ function Console.start(state)
         end
         local director=runtime.director
         local packet={
-            phase=director.phase, tension=director.tension, last=state.lastEvent,
+            phase=director.phase, tension=director.tension, last=state.lastEvent, cues=state.machineCount or 0,
             count=count, sounds=runtime.bus.sequence, active=runtime.running,
         }
         if best and distance<=350 then

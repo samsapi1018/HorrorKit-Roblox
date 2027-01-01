@@ -3,6 +3,7 @@ local State=require(script.Parent.Parent.runtime.PlayState)
 local Math=require(script.Parent.Parent.runtime.LookMath)
 local Profiles=require(script.Parent.Parent.runtime.Profiles)
 local Actors=require(script.Parent.Actors)
+local Spec=require(script.Parent.Parent.runtime.Machine)
 local Audit={}
 
 -- Optimistic reachability ignoring walls. Iterate until no new resource or
@@ -46,7 +47,8 @@ function Audit.graph(list,errors)
 end
 
 function Audit.scan(root,shots,budgets)
-    local counts={parts=0,moving=0,meshes=0,lights=0,shadows=0,emitters=0,rigs=0,sleds=0,actions=0}
+    local counts={parts=0,moving=0,meshes=0,lights=0,shadows=0,emitters=0,rigs=0,sleds=0,actions=0,machines=0,outputs=0}
+    local triggers,links={},{}
     local errors,actions,items={}, {}, {}
     local function warnAt(obj,message)
         if not table.find(items,obj) and #items<80 then table.insert(items,obj) end
@@ -61,6 +63,22 @@ function Audit.scan(root,shots,budgets)
             counts.lights+=1
             if o.Enabled and o.Shadows then counts.shadows+=1 end
         elseif o:IsA("ParticleEmitter") and o.Enabled then counts.emitters+=1 end
+        if o:HasTag("W13Machine") then
+            counts.machines+=1
+            local config,err=Spec.read(o)
+            err=err or Spec.checkHost(o,config)
+            if err then warnAt(o,err)
+            elseif config.Enabled then
+                if config.Channel~="" then triggers[config.Channel]=o
+                elseif config.Style=="None" then warnAt(o,"No style or level channel") end
+            end
+        end
+        if o:HasTag("W13Output") then
+            counts.outputs+=1
+            local group=o:GetAttribute("W13Channel")
+            local err=Spec.checkOutput(o,group,o:GetAttribute("W13OutputMode"))
+            if err then warnAt(o,err) else links[group]=o end
+        end
         if o:HasTag("W13Enemy") then
             counts.rigs+=1
             local problem=Actors.check(o)
@@ -91,7 +109,15 @@ function Audit.scan(root,shots,budgets)
     end
     inspect(root)
     for _,o in ipairs(root:GetDescendants()) do inspect(o) end
-    if root==workspace then Audit.graph(actions,errors) end
+    if root==workspace then
+        if #actions>0 then Audit.graph(actions,errors) end
+        for key,o in pairs(links) do
+            if not triggers[key] then warnAt(o,"No enabled machine on "..key) end
+        end
+        for key,o in pairs(triggers) do
+            if not links[key] then warnAt(o,"No outputs on "..key) end
+        end
+    end
     if counts.sleds>8 then table.insert(errors,"Only eight sleds can be controlled.") end
     for key,max in pairs(budgets) do
         if counts[key]>max then table.insert(errors,key.." budget exceeded by "..(counts[key]-max)) end
@@ -125,8 +151,8 @@ function Audit.build(ui,ctx)
         local shots=game:GetService("ReplicatedStorage"):FindFirstChild("W13Shots")
         local c,errors,items=Audit.scan(root,shots,{parts=parts:get(),moving=moving:get(),shadows=lights:get()})
         targets=items
-        report=("%s   /   %d findings\n%d parts, %d movable, %d mesh parts\n%d lights, %d shadow lights, %d active emitters\n%d rigs, %d sleds, %d actions"):format(
-            root.Name,#errors,c.parts,c.moving,c.meshes,c.lights,c.shadows,c.emitters,c.rigs,c.sleds,c.actions)
+        report=("%s   /   %d findings\n%d parts, %d movable, %d mesh parts\n%d lights, %d shadow lights, %d active emitters\n%d rigs, %d sleds, %d actions\n%d machines, %d outputs"):format(
+            root.Name,#errors,c.parts,c.moving,c.meshes,c.lights,c.shadows,c.emitters,c.rigs,c.sleds,c.actions,c.machines,c.outputs)
         summary(report..(#errors>0 and ("\n"..table.concat(errors,"\n",1,math.min(5,#errors))) or ""))
         print("[Ward 13] "..report)
         for _,issue in ipairs(errors) do warn("[Ward 13]",issue) end

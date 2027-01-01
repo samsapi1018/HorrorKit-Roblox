@@ -87,7 +87,9 @@ function instance:MoveTo(point) self.destination = point end
 function instance:TakeDamage(amount) self.Health = self.Health - amount end
 
 workspace = new("Workspace")
-function workspace:Raycast()
+function workspace:Raycast(origin, direction, params)
+    world.rays = world.rays + 1
+    if world.raycast then return world.raycast(origin, direction, params) end
     if world.wall then return { Instance = world.wall } end
 end
 function world.rig(x)
@@ -101,7 +103,10 @@ function world.rig(x)
     return model
 end
 local players = new("Players")
-function players:GetPlayers() return world.players end
+function players:GetPlayers()
+    world.playerLists = world.playerLists + 1
+    return world.players
+end
 function world.player(x)
     local p = new("Player", players)
     p.UserId, p.Character = #world.players + 1, world.rig(x)
@@ -137,6 +142,7 @@ function game:GetService(name) return assert(self[name], "Unmocked service " .. 
 script = { Parent = setmetatable({}, { __index = function(_, name) return name end }) }
 function world.reset()
     world.now, world.pending, world.paths, world.players = 100, {}, {}, {}
+    world.rays, world.playerLists, world.raycast = 0, 0, nil
     world.waypoints = nil
     world.wall, world.delay, world.noPath, world.action = nil, nil, nil, Enum.PathWaypointAction.Walk
 end

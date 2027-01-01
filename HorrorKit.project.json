@@ -3,6 +3,7 @@
   "tree": {
     "$className": "Folder",
     "EncounterRuntime": { "$path": "src/EncounterRuntime.lua" },
+    "EnemySettings": { "$path": "src/EnemySettings.lua" },
     "Director": { "$path": "src/Director.lua" },
     "NoiseBus": { "$path": "src/NoiseBus.lua" },
     "TacticalBrain": { "$path": "src/TacticalBrain.lua" },

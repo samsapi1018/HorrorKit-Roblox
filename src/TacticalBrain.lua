@@ -7,7 +7,7 @@ Brain.__index = Brain
 
 local numericOptions = {
     "AttackCooldown", "AttackRange", "ChaseSpeed", "Damage", "FOV", "HearingRange",
-    "MemorySeconds", "RepathSeconds", "SoundAttackSeconds", "StuckSeconds",
+    "MemorySeconds", "RepathSeconds", "SearchRadius", "SightPrioritySeconds", "SoundAttackSeconds", "StuckSeconds",
     "VisionRange", "WalkSpeed", "Windup",
 }
 
@@ -60,6 +60,25 @@ local function clearLine(self, root, character)
     return not hit or hit.Instance:IsDescendantOf(character)
 end
 
+local function inCone(self, part, range, threshold)
+    local delta = part.Position - self.root.Position
+    local distance = delta.Magnitude
+    return distance <= range and (distance < 0.01 or self.root.CFrame.LookVector:Dot(delta.Unit) >= threshold)
+end
+
+-- Return pursuit visibility and a separate, stricter line for melee. A head
+-- over a counter gives away a location, but does not open a path for a hit.
+local function sight(self, root, character, range, fov)
+    local threshold = math.cos(math.rad(math.clamp(fov, 0, 360) / 2))
+    if not inCone(self, root, range, threshold) then return false, false end
+    if clearLine(self, root, character) then return true, true end
+    local head = character:FindFirstChild("Head")
+    if head and head:IsA("BasePart") and inCone(self, head, range, threshold) then
+        return clearLine(self, head, character), false
+    end
+    return false, false
+end
+
 -- Accept both Visible(root, character) and EnemyBrain's Visible(character, range, fov).
 function Brain:Visible(subject, other, fov)
     if self.c.Blind then return false end
@@ -71,13 +90,8 @@ function Brain:Visible(subject, other, fov)
         root, character = subject, other
     end
     if not root or not character then return false end
-    local delta = root.Position - self.root.Position
-    local distance = delta.Magnitude
-    if distance > (range or self.c.VisionRange or 70) then return false end
-    if distance < 0.01 then return true end
-    local halfAngle = math.rad(math.clamp(fov or self.c.FOV or 110, 0, 360) / 2)
-    if self.root.CFrame.LookVector:Dot(delta.Unit) < math.cos(halfAngle) then return false end
-    return clearLine(self, root, character)
+    local visible = sight(self, root, character, range or self.c.VisionRange or 70, fov or self.c.FOV or 110)
+    return visible
 end
 
 local function living(character)
@@ -89,25 +103,31 @@ local function living(character)
     end
 end
 
-local function sightTarget(self)
+local function sightTarget(self, players)
     local best, bestScore = nil, -math.huge
-    for _, player in ipairs(Players:GetPlayers()) do
-        local ch = player.Character
+    local range, reach = self.c.VisionRange or 70, self.c.AttackRange or 4
+    for _, player in ipairs(players or Players:GetPlayers()) do
+        local ch = player.Parent == Players and player.Character
         local root, h = living(ch)
-        if root and self:Visible(root, ch) then
+        if root then
             local distance = (root.Position - self.root.Position).Magnitude
-            local score = 1 - distance / math.max(self.c.VisionRange or 70, 1)
+            local score = 1 - distance / math.max(range, 1)
                 + 0.2 * (1 - h.Health / math.max(h.MaxHealth, 1))
-            -- Keep a current target through small score changes. Never switch mid-swing
-            -- if the original victim is still in reach and in view.
             if self.focus == h then score = score + 0.12 end
-            if distance <= (self.c.AttackRange or 4) then
-                if self.attackTarget == h then return { root = root, h = h, distance = distance } end
-                score = score + 1
-            end
-            if score > bestScore then
-                best = { root = root, h = h, distance = distance }
-                bestScore = score
+            local close = distance <= reach
+            local locked = close and self.attackTarget == h
+            -- Skip rays only if even the maximum possible score loses.
+            if locked or score + (close and 1 or 0) > bestScore then
+                local visible, clear = sight(self, root, ch, range, self.c.FOV or 110)
+                if visible then
+                    local canStrike = close and clear
+                    if canStrike then score = score + 1 end
+                    if (locked and clear) or score > bestScore then
+                        best = { root = root, h = h, distance = distance, canStrike = canStrike }
+                        if locked and clear then return best end
+                        bestScore = score
+                    end
+                end
             end
         end
     end
@@ -116,15 +136,16 @@ end
 
 -- A listener walks to a recorded sound, never to a hidden player's live position.
 -- Only the original emitter can be struck, and only near a fresh cue.
-local function heardVictim(self, now)
+local function heardVictim(self, now, players)
     local cue = self.cue
-    if not cue or not cue.character or now - cue.time > (self.c.SoundAttackSeconds or 1.25) then
+    if not cue or not cue.character or now - cue.time >= (self.c.MemorySeconds or 12)
+        or now - cue.time > (self.c.SoundAttackSeconds or 1.25) then
         return
     end
     local reach = self.c.AttackRange or 4
     if (cue.position - self.root.Position).Magnitude > reach then return end
-    for _, player in ipairs(Players:GetPlayers()) do
-        if player.Character == cue.character then
+    for _, player in ipairs(players or Players:GetPlayers()) do
+        if player.Parent == Players and player.Character == cue.character then
             local root, h = living(cue.character)
             if root and (root.Position - self.root.Position).Magnitude <= reach
                 and (root.Position - cue.position).Magnitude <= reach
@@ -136,9 +157,36 @@ local function heardVictim(self, now)
     end
 end
 
-local function remember(self, position, time, cue)
+local function remember(self, position, time, cue, direction)
     self.lastKnown, self.lastKnownAt = position, time
-    self.cue, self.searchGoal = cue, nil
+    self.cue, self.searchGoal, self.sector = cue, nil, 0
+    self.heading = direction
+    if not position then
+        self.seenCharacter, self.priorityUntil = nil, nil
+    end
+end
+
+local function observe(self, root, now)
+    local velocity = root.AssemblyLinearVelocity
+    local flat = Vector3.new(velocity.X, 0, velocity.Z)
+    remember(self, root.Position, now, nil, flat.Magnitude >= 2 and flat.Unit or nil)
+    self.seenCharacter = root.Parent
+    self.priorityUntil = now + math.min(self.c.SightPrioritySeconds or 1.25, self.c.MemorySeconds or 12)
+end
+
+-- Only use positions supplied by the bus. A character reference filters
+-- sounds by life, never by its position after it disappears from view.
+local function listen(self, heard)
+    local heading
+    if not self.c.Blind and heard.character and self.lastKnown then
+        local previous = self.cue and self.cue.character or self.seenCharacter
+        if previous == heard.character then
+            local delta = heard.position - self.lastKnown
+            local flat = Vector3.new(delta.X, 0, delta.Z)
+            heading = flat.Magnitude >= 1 and flat.Unit or self.heading
+        end
+    end
+    remember(self, heard.position, heard.time, heard, heading)
 end
 
 local function intercept(self, target)
@@ -148,6 +196,23 @@ local function intercept(self, target)
     local lead = Vector3.new(v.X, 0, v.Z) * math.min(target.distance / 30, 0.7)
     if lead.Magnitude > 8 then lead = lead.Unit * 8 end
     return position + lead
+end
+
+-- Sweep forward, alternate sides, then check behind the clue. Rotate the
+-- next circuit so a long search does not retry the same six destinations.
+local sectors = { 0, 60, -60, 120, -120, 180 }
+local function nextSearchPoint(self, last, radius)
+    if not self.heading then
+        local angle = self.random:NextNumber(0, 2 * math.pi)
+        self.heading = Vector3.new(math.cos(angle), 0, math.sin(angle))
+    end
+    local index = self.sector % #sectors + 1
+    local turn = math.rad(sectors[index] + 30 * math.floor(self.sector / #sectors))
+    local forward = self.heading
+    local side = Vector3.new(-forward.Z, 0, forward.X)
+    self.sector = self.sector + 1
+    local step = radius * math.min(1, 0.5 + self.sector * 0.1)
+    return last + (forward * math.cos(turn) + side * math.sin(turn)) * step
 end
 
 local function followMemory(self, now)
@@ -161,12 +226,13 @@ local function followMemory(self, now)
         if not self.searchGoal and far and self.navigator.failures < 2 then
             return self.cue and "Investigate" or "Search", last
         end
+        local radius = self.c.SearchRadius or 14
+        if radius == 0 then return "Search" end
         if not self.searchGoal or now >= self.searchUntil
-            or self.navigator:Reached(self.searchGoal, 3) or self.navigator.failures >= 2 then
+            or self.navigator:Reached(self.searchGoal, math.min(3, radius * 0.3))
+            or self.navigator.failures >= 2 then
             self.navigator:Stop()
-            local angle = self.random:NextNumber(0, 2 * math.pi)
-            local radius = self.random:NextNumber(5, 14)
-            self.searchGoal = last + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
+            self.searchGoal = nextSearchPoint(self, last, radius)
             self.searchUntil = now + 3
         end
         return "Search", self.searchGoal
@@ -218,8 +284,10 @@ function Brain:Stun(seconds)
     setState(self, "Stunned")
 end
 
-function Brain:Step()
+function Brain:Step(players)
     if self.destroyed then return end
+    -- Legacy loops sometimes pass their elapsed time as the first argument.
+    if type(players) ~= "table" then players = nil end
     if not self.model:IsDescendantOf(workspace) or self.humanoid.Health <= 0
         or not self.root:IsDescendantOf(self.model) or not self.humanoid:IsDescendantOf(self.model) then
         self:Destroy()
@@ -229,27 +297,30 @@ function Brain:Step()
     if now < self.stunUntil then return end
 
     local state, goal, victim
-    local target = not c.Blind and sightTarget(self)
+    local target = not c.Blind and sightTarget(self, players)
     self.focus = target and target.h or nil
     if target then
-        remember(self, target.root.Position, now, nil)
-        if target.distance <= (c.AttackRange or 4) then
+        observe(self, target.root, now)
+        if target.canStrike then
             victim = target.h
         else
             state, goal = "Chase", intercept(self, target)
         end
     else
+        if self.priorityUntil and now >= self.priorityUntil then
+            self.seenCharacter, self.priorityUntil = nil, nil
+        end
         local heard = self.bus:Hear(self.root.Position, c.HearingRange or 75, 3,
-            self.model, self.cursor, self.stunUntil)
+            self.model, self.cursor, self.stunUntil, self.seenCharacter)
         -- Two nearby runners can alternate as the loudest source each tick.
         -- Finish a valid swing before switching, without extending its cue.
         if heard and c.Blind and self.attackTarget and self.cue and self.cue.character ~= heard.character then
-            victim = heardVictim(self, now)
+            victim = heardVictim(self, now, players)
         end
         if heard and not victim then
-            remember(self, heard.position, heard.time, heard)
+            listen(self, heard)
         end
-        if c.Blind and not victim then victim = heardVictim(self, now) end
+        if c.Blind and not victim then victim = heardVictim(self, now, players) end
         if not victim then state, goal = followMemory(self, now) end
     end
     -- Consume this sample even during chases, so old distractions cannot rewind a pursuit.

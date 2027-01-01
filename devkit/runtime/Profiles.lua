@@ -14,6 +14,8 @@ Profiles.fields = {
     {"Windup","Strike delay / seconds",0,4,0.05,0.4,0.45,0.75},
     {"Damage","Damage per hit",0,100,1,20,30,70},
     {"AttackCooldown","Recovery / seconds",0.2,10,0.1,2,2,3},
+    {"SightPrioritySeconds","Sight priority / sec",0,12,0.25,0,1.25,2},
+    {"SearchRadius","Search radius / studs",0,80,1,0,14,22},
 }
 Profiles.pacing = {
     {"BuildSeconds","Build / seconds",3,180,1,25},

@@ -88,11 +88,11 @@ local function nearby(root, others)
     return false
 end
 
-function Runtime:Snapshot(dt)
+local function sample(self, dt, players)
     assert(not self.destroyed, "Runtime destroyed")
     local living, threats, samples = {}, {}, {}
     local noise, vulnerability, isolation, pressure = 0, 0, 0, 0
-    for _, player in ipairs(Players:GetPlayers()) do
+    for _, player in ipairs(players) do
         local character = player.Character
         local root = character and character:FindFirstChild("HumanoidRootPart")
         local h = character and character:FindFirstChildOfClass("Humanoid")
@@ -129,6 +129,10 @@ function Runtime:Snapshot(dt)
     }
 end
 
+function Runtime:Snapshot(dt)
+    return sample(self, dt, Players:GetPlayers())
+end
+
 function Runtime:Start()
     assert(not self.destroyed, "Runtime destroyed")
     if self.running then
@@ -144,7 +148,10 @@ function Runtime:Start()
             local now = os.clock()
             local dt = now - last
             last = now
-            self.director:Step(dt, self:Snapshot(dt))
+            -- Share the roster only. Each brain still checks the current character,
+            -- health, protection, position and line of sight at decision time.
+            local players = Players:GetPlayers()
+            self.director:Step(dt, sample(self, dt, players))
 
             -- Path computation is asynchronous inside the navigator. No per-NPC
             -- loop survives removal, and event callbacks can stop the runtime.
@@ -155,7 +162,7 @@ function Runtime:Start()
                 if not active(model, brain) then
                     self:RemoveEnemy(model)
                 else
-                    local ok, err = pcall(brain.Step, brain)
+                    local ok, err = pcall(brain.Step, brain, players)
                     if not ok then
                         brain:Stop()
                         warn("HorrorKit NPC", model, err)

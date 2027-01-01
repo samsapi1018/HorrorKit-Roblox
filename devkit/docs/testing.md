@@ -4,12 +4,20 @@ This is a manual acceptance checklist for the preview. Run it in a disposable pl
 
 ## In the editor
 
-1. Open a fresh Baseplate. Install the [local plugin](../README.md#install-the-editor). Open all nine tabs and try one slider by dragging and by typing a number. Check Output for errors.
+1. Open a fresh Baseplate. Install the [local plugin](../README.md#install-the-editor). Open all eleven tabs and try one slider by dragging and by typing a number. Check Output for errors.
 2. Build the playable benchmark. Undo once and inspect Lighting, Workspace, ReplicatedStorage, ServerScriptService and StarterPlayerScripts. Rebuild. A duplicate build should stop before inserting anything.
-3. Run **Test → Scan place**. The generated course contains 16 actions, two sleds and one rig. Expect four checkpoint IDs. **Scan selection** only considers one subtree. **Select flagged objects** selects at most 80 object-specific findings. Budget and graph warnings appear in Output.
+3. Run **Test → Scan place**. The generated course contains 16 actions, two sleds, one rig and two machines. Expect four checkpoint IDs. **Scan selection** only considers one subtree. **Select flagged objects** selects at most 80 object-specific findings. Budget and graph warnings appear in Output.
 4. Move one fuse behind a chapter requirement that depends on its own circuit. Confirm the place scan reports a missing prerequisite. Undo and rescan. The scan checks links and resource availability. It cannot prove that a player can physically reach a key or solve every branch.
 5. In **Locations**, step through the checkpoints and store two camera views. After moving, recall each one and compare focus and FOV. Slots A–F last for the editor session. Select two trail markers and check the measured elevation change and grade against their positions.
 6. Preview a camera move and a weather preset, then hide the dock. Check for leftover guides, effects and camera locks. Stop and restart Play to catch duplicate callbacks.
+
+## Scare lab and placement
+
+1. Open the [lab](machines.md#play-the-lab) and try every station. Run a second client. Set one to **Off** and leave the other on **Full**. Check that both see the same shutter and that only the second gets the overlay.
+2. Use **F4 → Preview scare**. Check the use count and world stay unchanged. Reset during a lead-in. Verify the scare never fires and all changed props return to their starting state.
+3. In an editable lab, change the guide's channel to a missing key. Scan the whole place for missing links. Undo and repeat the scan. Test a roaming guide with an unanchored rig on a navigable floor.
+4. Lock a ground floor under an upper story and place an enemy and a machine through the ceiling. Draw three patrol points for a Hunter. Check position and undo per click. Repeat in Surface mode. Hide the dock during placement and check the next click places nothing.
+5. In a disposable 0.1.0 installation, archive and upgrade. Inspect all four originals in ServerStorage. Undo once and verify the working version and original objects return.
 
 ## During Play
 
