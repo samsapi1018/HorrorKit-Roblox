@@ -16,7 +16,8 @@ function Actors.check(model)
     local root=model:FindFirstChild("HumanoidRootPart")
     if not root or not root:IsA("BasePart") then return "Missing HumanoidRootPart" end
     if not model:FindFirstChildOfClass("Humanoid") then return "Missing Humanoid" end
-    if model:HasTag("HKEnemy") then return "Already controlled by HKEnemy" end
+    if model:HasTag("HKEnemy") or model:HasTag("HK_Enemy") then return "Already controlled by another brain" end
+    if model:HasTag("W13Machine") then return "Unbind this dialogue guide in Scares before using it as an enemy" end
     for _,p in ipairs(model:GetDescendants()) do
         if p:IsA("BasePart") and p.Anchored then return "Anchored part: "..p.Name end
     end
@@ -64,24 +65,53 @@ function Actors.build(ui,ctx)
     local write
     local profile=page:choice("Preset",Profiles.names,"Listener",function(name) write(Profiles.defaults(name)) end)
     local group=page:input("Patrol group","")
+    local name=page:input("Rig name","")
     local read
     local function readAll()
         local config=read()
         config.Blind=profile:get()=="Listener"
         return config
     end
+    local function rename(model)
+        local label=name:get()
+        assert(#label<=60 and not label:find("%c"),"Use a short rig name.")
+        if label:find("%S") then model.Name=label end
+    end
+    page:button("Place enemy",function()
+        ctx.place:start(profile:get(),function(p)
+            local model=Rig.new(CFrame.new(p+Vector3.yAxis*3.1),profile:get(),readAll(),group:get())
+            rename(model)
+            ctx:withRuntime("Place enemy",function() model.Parent=workspace end)
+            selection:Set({model})
+            return "Placed "..model.Name.." / "..ctx.place:description()
+        end)
+    end,"primary")
+    page:row("Move spawn",function()
+        local model=rig()
+        assert(model:HasTag("W13Enemy"),"Select a DevKit enemy.")
+        ctx.place:start("Move "..model.Name,function(p)
+            assert(model:IsDescendantOf(workspace),"Select the rig again.")
+            local box,extent=model:GetBoundingBox()
+            local origin=box.Position-Vector3.yAxis*extent.Y*0.5
+            ctx:edit("Move enemy",function() model:PivotTo(model:GetPivot()+(p-origin)+Vector3.yAxis*0.1) end)
+            return "Spawn moved / "..model.Name
+        end,false,{model})
+    end,"Finish",function() ctx.place:finish() end)
+    page:note("Click a floor in the scene. Level locks a specific story. Use a blank rig name for preset names. New enemies install the runtime if absent.")
     page:row("Read rig",function()
         local model=rig()
         assert(model:HasTag("W13Enemy"),"Select a DevKit enemy.")
         local c,errors=Profiles.read(model)
         profile:set(model:GetAttribute("W13Profile") or "Hunter")
         group:set(model:GetAttribute("W13Group") or "")
+        name:set(model.Name)
         write(c)
         ctx:status(#errors>0 and "Defaults used for "..table.concat(errors,", ") or "Read "..model.Name,#errors>0)
     end,"Apply to rig",function()
         local model=rig()
-        ctx:edit("Configure enemy",function()
+        ctx:withRuntime("Configure enemy",function()
             Profiles.write(model,profile:get(),readAll(),group:get())
+            rename(model)
             model:AddTag("W13Enemy")
         end)
         ctx:status("Applied "..profile:get().." to "..model.Name)
@@ -93,7 +123,8 @@ function Actors.build(ui,ctx)
         local look=marker.CFrame.LookVector*Vector3.new(1,0,1)
         assert(look.Magnitude>0.01,"Choose a level marker.")
         local model=Rig.new(CFrame.lookAt(pos,pos+look),profile:get(),readAll(),group:get())
-        ctx:edit("Create training rig",function() model.Parent=workspace end)
+        rename(model)
+        ctx:withRuntime("Create training rig",function() model.Parent=workspace end)
         selection:Set({model})
         ctx:status("Rig placed above marker. Applied damage is live in Play.")
     end,"primary")
@@ -145,6 +176,30 @@ function Actors.build(ui,ctx)
     page:section("Tuning","Changing the preset resets these controls. Apply to rig to save.")
     read,write=editor(page,Profiles.fields,Profiles.defaults("Listener"))
     page:section("Patrol","Add a marker part per stop. Use the same patrol group as the rig. Number names 01, 02, 03 for route order.")
+    page:note("Hunters and Wardens patrol. The Listener stays still until it hears something. Read a sighted rig to get its group, then draw stops.")
+    page:row("Draw patrol",function()
+        local route=group:get()
+        assert(#route<=32 and route:match("^[%w_%-]+$"),"Set a patrol group first and apply it to your rig.")
+        ctx.place:start("Patrol / "..route,function(point)
+            local index=0
+            for _,o in ipairs(game:GetService("CollectionService"):GetTagged("W13Patrol")) do
+                if o:IsDescendantOf(workspace) and o:GetAttribute("W13Group")==route then
+                    index=math.max(index,tonumber(o.Name:match("^(%d+)")) or 0)
+                end
+            end
+            assert(index<999,"Use a separate patrol group.")
+            local marker=Instance.new("Part")
+            marker.Name=("%03d / %s"):format(index+1,route)
+            marker.Anchored,marker.Transparency=true,1
+            marker.CanCollide,marker.CanQuery,marker.CanTouch=false,false,false
+            marker.Size,marker.Position=Vector3.new(1,0.2,1),point+Vector3.yAxis*0.1
+            marker:SetAttribute("W13Group",route)
+            marker:AddTag("W13Patrol")
+            ctx:edit("Add patrol stop",function() marker.Parent=workspace end)
+            selection:Set({marker})
+            return marker.Name.."  /  Next click adds a stop. Finish to exit."
+        end,true)
+    end,"Finish route",function() ctx.place:finish() end)
     page:button("Mark selected patrol stop",function()
         local part=selectOne("BasePart")
         assert(part.Anchored,"Choose an anchored marker.")
@@ -176,7 +231,7 @@ function Actors.build(ui,ctx)
     oneTag(ctx,p,"Flicker","W13Flicker","Light")
     p:section("Audible decoy","Mark a part within 120 studs. A peak event draws listeners there. Author a Knock emitter in Cinematic to make it audible to players.")
     oneTag(ctx,p,"Decoy","W13Scare","BasePart")
-    p:section("Field controls","Optional example inputs. F toggles the battery-powered light. Hold Left Ctrl to walk at 5 studs/s. Leave off in places with their own controls.")
+    p:section("Field controls","Optional example inputs. F toggles the battery-powered light. Toggle Left Ctrl to walk at 5 studs/s. Leave off in places with their own controls.")
     local function controls(value)
         ctx:edit("Field input",function() workspace:SetAttribute("W13FieldControls",value) end)
         ctx:status("Field inputs "..(value and "enabled" or "disabled"))

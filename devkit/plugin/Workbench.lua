@@ -202,7 +202,7 @@ function Workbench.new(plugin, widget)
     panel.Size = UDim2.fromScale(1,1)
     local name=label(panel,"WARD 13    /    DEVKIT",white,19,true)
     name.Size,name.Position=UDim2.new(1,-90,0,42),UDim2.fromOffset(13,0)
-    local badge=label(panel,"0.1   MIT",mint,13,true)
+    local badge=label(panel,"0.2   MIT",mint,13,true)
     badge.Size,badge.Position=UDim2.fromOffset(72,42),UDim2.new(1,-79,0,0)
     badge.TextXAlignment=Enum.TextXAlignment.Right
     local nav=rect(panel,nil,0,"Sections")
@@ -253,13 +253,13 @@ function Workbench.new(plugin, widget)
     widget:GetPropertyChangedSignal("Enabled"):Connect(function()
         if not widget.Enabled then ctx:hide() end
     end)
-    local runChanged=run:GetPropertyChangedSignal("RunState"):Connect(function()
-        if not run:IsEdit() then ctx:hide() end
-    end)
-    ctx:cleanup(function() runChanged:Disconnect() end)
+    local editing=run:IsEdit()
     plugin.Unloading:Connect(function() ctx:hide() fire(cleanup) end)
     -- Hover events in DockWidgetPluginGui can be distinct from UserInputService.
     local move=run.Heartbeat:Connect(function()
+        local now=run:IsEdit()
+        if editing and not now then ctx:hide() end
+        editing=now
         if ctx.drag then
             local x=widget:GetRelativeMousePosition().X
             local ok,err=pcall(ctx.drag,x,false)

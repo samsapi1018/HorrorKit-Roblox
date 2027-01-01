@@ -7,7 +7,7 @@ local dock=plugin:CreateDockWidgetPluginGuiAsync("HorrorKit_Ward13_DevKit",info)
 dock.Title="Ward 13  /  DevKit"
 local modules=script:WaitForChild("plugin")
 local ui,ctx=require(modules.Workbench).new(plugin,dock)
-for _,name in ipairs({"Install","World","Play","Look","Actors","Audit"}) do
+for _,name in ipairs({"Install","Level","Scares","Actors","World","Play","Look","Audit"}) do
     local ok,err=pcall(function() require(modules[name]).build(ui,ctx,script) end)
     if not ok then
         ctx:status("Failed to load "..name..". Check Output.",true)

@@ -29,23 +29,118 @@ SOFTWARE.
   <Item class="Workspace" referent="RBX00000000000000000000000000000001">
     <Properties>
       <string name="Name">Workspace</string>
+      <Ref name="CurrentCamera">RBX00000000000000000000000000000002</Ref>
     </Properties>
+    <Item class="Camera" referent="RBX00000000000000000000000000000002">
+      <Properties>
+        <string name="Name">Camera</string>
+        <CoordinateFrame name="CFrame">
+          <X>0</X>
+          <Y>8</Y>
+          <Z>24</Z>
+          <R00>1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <CoordinateFrame name="Focus">
+          <X>0</X>
+          <Y>8</Y>
+          <Z>0</Z>
+          <R00>1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+      </Properties>
+    </Item>
+    <Item class="Part" referent="RBX00000000000000000000000000000003">
+      <Properties>
+        <string name="Name">W13PlayInstructions</string>
+        <CoordinateFrame name="CFrame">
+          <X>0</X>
+          <Y>8</Y>
+          <Z>0</Z>
+          <R00>1</R00>
+          <R01>0</R01>
+          <R02>0</R02>
+          <R10>0</R10>
+          <R11>1</R11>
+          <R12>0</R12>
+          <R20>0</R20>
+          <R21>0</R21>
+          <R22>1</R22>
+        </CoordinateFrame>
+        <bool name="Anchored">true</bool>
+        <bool name="CanCollide">false</bool>
+        <bool name="CanTouch">false</bool>
+        <float name="Transparency">1</float>
+      </Properties>
+      <Item class="BillboardGui" referent="RBX00000000000000000000000000000004">
+        <Properties>
+          <string name="Name">StartHere</string>
+          <UDim2 name="Size">
+            <XS>0</XS>
+            <XO>430</XO>
+            <YS>0</YS>
+            <YO>114</YO>
+          </UDim2>
+          <bool name="AlwaysOnTop">true</bool>
+        </Properties>
+        <Item class="TextLabel" referent="RBX00000000000000000000000000000005">
+          <Properties>
+            <string name="Name">Instructions</string>
+            <UDim2 name="Size">
+              <XS>1</XS>
+              <XO>0</XO>
+              <YS>1</YS>
+              <YO>0</YO>
+            </UDim2>
+            <Color3 name="BackgroundColor3">
+              <R>0.06</R>
+              <G>0.1</G>
+              <B>0.13</B>
+            </Color3>
+            <Color3 name="TextColor3">
+              <R>0.52</R>
+              <G>0.92</G>
+              <B>0.82</B>
+            </Color3>
+            <float name="TextSize">18</float>
+            <string name="Text">WARD 13     /     BENCHMARK
+
+Press Play in Studio to build the scene
+WASD  /  Drive        E  /  Skip at orange post</string>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
   </Item>
-  <Item class="Lighting" referent="RBX00000000000000000000000000000002">
+  <Item class="Lighting" referent="RBX00000000000000000000000000000006">
     <Properties>
       <string name="Name">Lighting</string>
       <bool name="GlobalShadows">true</bool>
     </Properties>
   </Item>
-  <Item class="ReplicatedStorage" referent="RBX00000000000000000000000000000003">
+  <Item class="ReplicatedStorage" referent="RBX00000000000000000000000000000007">
     <Properties>
       <string name="Name">ReplicatedStorage</string>
     </Properties>
-    <Item class="Folder" referent="RBX00000000000000000000000000000007">
+    <Item class="Folder" referent="RBX0000000000000000000000000000000B">
       <Properties>
         <string name="Name">Ward13Kit</string>
       </Properties>
-      <Item class="ModuleScript" referent="RBX00000000000000000000000000000008">
+      <Item class="ModuleScript" referent="RBX0000000000000000000000000000000C">
         <Properties>
           <string name="Name">FieldClient</string>
           <ProtectedString name="Source">-- Optional example input scheme, disabled unless the author opts in.
@@ -66,16 +161,14 @@ function Field.start()
         if not rig then return end
         if key.KeyCode==Enum.KeyCode.F then
             light:Toggle()
-        elseif key.KeyCode==Enum.KeyCode.LeftControl and not h then
+        elseif key.KeyCode==Enum.KeyCode.LeftControl then
+            if h then release() return end
             local body=rig:FindFirstChildOfClass("Humanoid")
             if body and body.WalkSpeed&gt;5 then
                 h,original=body,body.WalkSpeed
                 body.WalkSpeed=5
             end
         end
-    end)
-    local finish=input.InputEnded:Connect(function(key)
-        if key.KeyCode==Enum.KeyCode.LeftControl then release() end
     end)
     local lost=input.WindowFocusReleased:Connect(release)
     local reset=player.CharacterRemoving:Connect(function()
@@ -87,7 +180,6 @@ function Field.start()
     end)
     return function()
         begin:Disconnect()
-        finish:Disconnect()
         lost:Disconnect()
         reset:Disconnect()
         charge:Disconnect()
@@ -99,7 +191,7 @@ return Field
 </ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX00000000000000000000000000000009">
+      <Item class="ModuleScript" referent="RBX0000000000000000000000000000000D">
         <Properties>
           <string name="Name">Flashlight</string>
           <ProtectedString name="Source">--!strict
@@ -207,7 +299,7 @@ return Flashlight
 </ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX0000000000000000000000000000000A">
+      <Item class="ModuleScript" referent="RBX0000000000000000000000000000000E">
         <Properties>
           <string name="Name">LookCamera</string>
           <ProtectedString name="Source">--!nonstrict
@@ -273,7 +365,7 @@ return Camera
 </ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX0000000000000000000000000000000B">
+      <Item class="ModuleScript" referent="RBX0000000000000000000000000000000F">
         <Properties>
           <string name="Name">LookClient</string>
           <ProtectedString name="Source">--!nonstrict
@@ -420,7 +512,7 @@ return Client
 </ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX0000000000000000000000000000000C">
+      <Item class="ModuleScript" referent="RBX00000000000000000000000000000010">
         <Properties>
           <string name="Name">LookEnvironment</string>
           <ProtectedString name="Source">--!nonstrict
@@ -637,7 +729,7 @@ return Environment
 </ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX0000000000000000000000000000000D">
+      <Item class="ModuleScript" referent="RBX00000000000000000000000000000011">
         <Properties>
           <string name="Name">LookMath</string>
           <ProtectedString name="Source">--!nonstrict
@@ -774,7 +866,7 @@ return M
 </ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX0000000000000000000000000000000E">
+      <Item class="ModuleScript" referent="RBX00000000000000000000000000000012">
         <Properties>
           <string name="Name">LookMotion</string>
           <ProtectedString name="Source">--!nonstrict
@@ -826,7 +918,279 @@ return Motion
 </ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX0000000000000000000000000000000F">
+      <Item class="ModuleScript" referent="RBX00000000000000000000000000000013">
+        <Properties>
+          <string name="Name">Machine</string>
+          <ProtectedString name="Source">-- The editor, runtime and preflight share one schema. Only designer-authored
+-- attributes are used. No client chooses a position, recipient or asset.
+local Machine = {}
+Machine.triggers = {"Enter","Prompt","Dialogue","Fuse","Door","Search","Circuit","Checkpoint","Exit","Crash","Manual"}
+Machine.styles = {"Lunge","Watcher","Blackout","None"}
+Machine.audiences = {"Player","Nearby","Party"}
+Machine.outputs = {"Blackout","Illuminate","Shatter","Open","Seal","Reveal","Decoy","Play sound"}
+Machine.choices = {Trigger=Machine.triggers, Style=Machine.styles, Audience=Machine.audiences}
+-- Key, display label, minimum, maximum, step, default
+Machine.fields = {
+    {"Chance","Chance / %",0,100,1,100},
+    {"Delay","Lead-in / sec",0,15,0.1,0.2},
+    {"Length","Scare / sec",0.3,4,0.05,0.95},
+    {"Intensity","Intensity / %",0,100,1,75},
+    {"Cooldown","Rearm / sec",1,180,1,12},
+    {"Limit","Uses / 0 unlimited",0,100,1,1},
+    {"Radius","Nearby / studs",2,150,1,32},
+    {"Hold","Level hold / 0 latch",0,120,0.5,4},
+    {"Wander","Guide roam / studs",0,45,1,0},
+}
+Machine.text = {
+    {"Channel","Level channel","",32},
+    {"Line","Conversation","Did you hear that behind the door?",130},
+    {"Risk","Risky choice","Open the hatch",36},
+    {"Safe","Safe choice","Leave it alone",36},
+    {"Reply","Safe response","Keep your voice down.",100},
+    {"Sound","Sound ID","",18},
+    {"Image","Optional image ID","",18},
+}
+local function channel(s)
+    return type(s)=="string" and #s&lt;=32 and s:match("^[%w_%-]+$")~=nil
+end
+function Machine.defaults()
+    local c={Enabled=true}
+    for k,v in pairs(Machine.choices) do c[k]=v[1] end
+    for _,f in ipairs(Machine.fields) do c[f[1]]=f[6] end
+    for _,f in ipairs(Machine.text) do c[f[1]]=f[3] end
+    return c
+end
+
+function Machine.validate(c)
+    if type(c.Enabled)~="boolean" then return "Invalid enabled flag" end
+    for key,values in pairs(Machine.choices) do
+        if not table.find(values,c[key]) then return "Invalid "..key end
+    end
+    for _,f in ipairs(Machine.fields) do
+        local x=c[f[1]]
+        if type(x)~="number" or not (x&gt;=f[3] and x&lt;=f[4]) or (f[1]=="Limit" and x%1~=0) then
+            return "Invalid "..f[2]
+        end
+    end
+    for _,f in ipairs(Machine.text) do
+        local s=c[f[1]]
+        if type(s)~="string" or #s&gt;f[4] or s:find("%c") then return "Check "..f[2].." (max "..f[4].." bytes)" end
+    end
+    if c.Channel~="" and not channel(c.Channel) then return "Channel needs letters, digits, - or _" end
+    for _,key in ipairs({"Image","Sound"}) do
+        if c[key]~="" and not c[key]:match("^[1-9]%d*$") then return key.." needs a numeric asset ID or a blank field" end
+    end
+    if c.Trigger=="Dialogue" and (not c.Line:find("%S") or not c.Risk:find("%S") or not c.Safe:find("%S")) then
+        return "Enter a line and both choices"
+    end
+end
+
+function Machine.read(obj)
+    local c=Machine.defaults()
+    for key in pairs(c) do
+        local v=obj:GetAttribute("W13M"..key)
+        if v~=nil then c[key]=v end
+    end
+    return c,Machine.validate(c)
+end
+
+function Machine.checkHost(host,c)
+    if host:IsA("Model") then
+        if c.Trigger~="Dialogue" then return "NPCs need the Dialogue trigger" end
+        local root=host:FindFirstChild("HumanoidRootPart")
+        if not root or not root:IsA("BasePart") or not host:FindFirstChildOfClass("Humanoid") then
+            return "Select a character with a Humanoid and HumanoidRootPart"
+        end
+        if host:HasTag("W13Enemy") or host:HasTag("HKEnemy") or host:HasTag("HK_Enemy") then
+            return "Choose a separate NPC without an enemy controller"
+        end
+        if c.Wander&gt;0 and root.Anchored then return "Unanchor a roaming NPC or set roam to 0" end
+    elseif not host:IsA("BasePart") or not host.Anchored or host:IsA("Terrain") then
+        return "Choose an anchored part"
+    elseif c.Trigger~="Enter" and c.Trigger~="Prompt" and c.Trigger~="Dialogue" and c.Trigger~="Manual" then
+        if not host:HasTag("W13Action") or host:GetAttribute("W13Kind")~=c.Trigger then
+            return "Bind this trigger directly to the matching Gameplay action"
+        end
+    elseif host:HasTag("W13Action") and (c.Trigger=="Prompt" or c.Trigger=="Dialogue") then
+        return "Choose a part without another interaction prompt"
+    end
+    if host:HasTag("W13Output") then return "Use a separate level output" end
+end
+
+function Machine.bind(host,c)
+    local err=Machine.validate(c) or Machine.checkHost(host,c)
+    assert(not err,err)
+    for key in pairs(Machine.defaults()) do host:SetAttribute("W13M"..key,c[key]) end
+    host:AddTag("W13Machine")
+end
+
+function Machine.unbind(obj)
+    obj:RemoveTag("W13Machine")
+    for key in pairs(Machine.defaults()) do obj:SetAttribute("W13M"..key,nil) end
+end
+
+function Machine.checkOutput(o,group,mode)
+    if not channel(group) then return "Enter a channel of up to 32 letters, digits, - or _" end
+    if not table.find(Machine.outputs,mode) then return "Unknown level effect" end
+    if o:HasTag("W13Machine") or o:HasTag("W13Action") then return "Keep objectives and machines separate from outputs" end
+    if mode=="Blackout" or mode=="Illuminate" then
+        if not o:IsA("Light") then return "Select lights or a model with lights" end
+    elseif mode=="Play sound" then
+        if not o:IsA("Sound") or o.Looped then return "Select a non-looping Sound" end
+    elseif not o:IsA("BasePart") or o:IsA("Terrain") or not o.Anchored then
+        return "Use anchored scenery for "..mode
+    end
+end
+
+function Machine.link(o,group,mode)
+    local err=Machine.checkOutput(o,group,mode)
+    assert(not err,err)
+    o:SetAttribute("W13Channel",group)
+    o:SetAttribute("W13OutputMode",mode)
+    o:AddTag("W13Output")
+end
+
+function Machine.inside(part,point)
+    local localPoint=part.CFrame:PointToObjectSpace(point)
+    local size=part.Size*0.5
+    return math.abs(localPoint.X)&lt;=size.X and math.abs(localPoint.Y)&lt;=size.Y and math.abs(localPoint.Z)&lt;=size.Z
+end
+
+-- A failed chance roll still consumes a cooldown. Walking in place cannot reroll.
+function Machine.roll(c,gate,now,random)
+    if not c.Enabled or now&lt;(gate.ready or 0) or (c.Limit&gt;0 and (gate.count or 0)&gt;=c.Limit) then return false end
+    gate.ready=now+c.Cooldown
+    if c.Chance==0 or (c.Chance&lt;100 and random:NextNumber(0,100)&gt;=c.Chance) then return false end
+    gate.ready=now+math.max(c.Cooldown,c.Delay+c.Length)
+    gate.count=(gate.count or 0)+1
+    return true
+end
+
+return Machine
+</ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX00000000000000000000000000000014">
+        <Properties>
+          <string name="Name">MachinesClient</string>
+          <ProtectedString name="Source">-- The only outgoing payload is a server-issued conversation number and choice.
+local Effect=require(script.Parent.ScareEffect)
+local Client={}
+function Client.start()
+    local player=game:GetService("Players").LocalPlayer
+    local input=game:GetService("UserInputService")
+    local kit=game:GetService("ReplicatedStorage"):WaitForChild("Ward13Kit")
+    local remote=assert(kit:WaitForChild("W13Machines",30),"Missing machine service")
+    local gui=Instance.new("ScreenGui")
+    gui.Name,gui.ResetOnSpawn,gui.DisplayOrder="W13Cues",false,35
+    gui.IgnoreGuiInset=true
+    gui.Parent=player:WaitForChild("PlayerGui")
+    local function create(kind,parent,x,y,width,height,label)
+        local ui=Instance.new(kind)
+        ui.Size,ui.Position=UDim2.new(width,-4,0,height),UDim2.new(x,2,0,y)
+        ui.BorderSizePixel=0
+        ui.BackgroundColor3=Color3.fromRGB(18,28,36)
+        if label then
+            ui.Text=label
+            ui.Font,ui.TextSize=Enum.Font.GothamMedium,15
+            ui.TextWrapped=true
+            ui.TextColor3=Color3.fromRGB(222,240,235)
+        end
+        Instance.new("UICorner",ui).CornerRadius=UDim.new(0,6)
+        ui.Parent=parent
+        return ui
+    end
+    local box=create("Frame",gui,0,0,0.88,140)
+    box.AnchorPoint=Vector2.new(0.5,1)
+    box.Position=UDim2.fromScale(0.5,0.88)
+    Instance.new("UISizeConstraint",box).MaxSize=Vector2.new(510,140)
+    local line=create("TextLabel",box,0,0,1,74,"")
+    local risk=create("TextButton",box,0,78,0.5,56,"")
+    local safe=create("TextButton",box,0.5,78,0.5,56,"")
+    risk.Modal=true
+    risk.BackgroundColor3=Color3.fromRGB(105,47,42)
+    safe.BackgroundColor3=Color3.fromRGB(34,79,74)
+    box.Visible=false
+    local mode=create("TextButton",gui,0,0,1,32,"")
+    mode.Size=UDim2.fromOffset(152,32)
+    mode.Position=UDim2.new(1,-164,0,56)
+    mode.TextSize=13
+    mode.BackgroundTransparency=0.22
+    local modes={"Full","Reduced","Off"}
+    local index=workspace:GetAttribute("W13SoftCues")==true and 2 or 1
+    local scene,fragments,dialog
+    local version=0
+    local function close()
+        version+=1
+        dialog=nil
+        box.Visible=false
+    end
+    local function clear()
+        if scene then scene() scene=nil end
+        if fragments then fragments() fragments=nil end
+    end
+    local function switch(nextMode)
+        clear()
+        index=nextMode
+        mode.Text="Scares / "..modes[index]..(input.TouchEnabled and "" or "   [J]")
+    end
+    switch(index)
+    mode.Visible=remote:GetAttribute("HasMachines")==true
+    local visible=remote:GetAttributeChangedSignal("HasMachines"):Connect(function()
+        mode.Visible=remote:GetAttribute("HasMachines")==true
+    end)
+    local function cycle() switch(index%3+1) end
+    mode.Activated:Connect(cycle)
+    local function answer(value)
+        if dialog then remote:FireServer(dialog,value) end
+        close()
+    end
+    risk.Activated:Connect(function()answer("risk")end)
+    safe.Activated:Connect(function()answer("safe")end)
+    local keys=input.InputBegan:Connect(function(key,used)
+        if used or input:GetFocusedTextBox() then return end
+        local k=key.KeyCode
+        if k==Enum.KeyCode.J and mode.Visible then cycle()
+        elseif dialog and (k==Enum.KeyCode.One or k==Enum.KeyCode.ButtonX) then answer("risk")
+        elseif dialog and (k==Enum.KeyCode.Two or k==Enum.KeyCode.ButtonB) then answer("safe") end
+    end)
+    local messages=remote.OnClientEvent:Connect(function(kind,data)
+        if kind=="reset" then clear() close()
+        elseif kind=="close" then close()
+        elseif kind=="cue" and index~=3 then
+            if scene then scene() end
+            scene=Effect.play(gui,data,index==2)
+        elseif kind=="shards" and index==1 then
+            if fragments then fragments() end
+            fragments=Effect.shatter(data)
+        elseif kind=="talk" or kind=="text" then
+            close()
+            local asking=kind=="talk"
+            if asking then
+                dialog=data.id
+                risk.Text="1 / "..data.risk
+                safe.Text="2 / "..data.safe
+            end
+            risk.Visible,safe.Visible=asking,asking
+            line.Text=asking and data.line or data
+            box.Size=UDim2.new(0.88,0,0,asking and 140 or 74)
+            box.Visible=true
+            local ticket=version
+            task.delay(asking and 12 or 3,function() if ticket==version then close() end end)
+        end
+    end)
+    local removing=player.CharacterRemoving:Connect(function() clear() close() end)
+    return function()
+        clear() close()
+        removing:Disconnect() visible:Disconnect() keys:Disconnect() messages:Disconnect()
+        gui:Destroy()
+    end
+end
+return Client
+</ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX00000000000000000000000000000015">
         <Properties>
           <string name="Name">Metrics</string>
           <ProtectedString name="Source">-- A fixed-size frame time window. Summarize on demand, never sort each frame.
@@ -879,7 +1243,7 @@ return Metrics
 </ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX00000000000000000000000000000010">
+      <Item class="ModuleScript" referent="RBX00000000000000000000000000000016">
         <Properties>
           <string name="Name">Overlay</string>
           <ProtectedString name="Source">-- Local, non-archivable, non-queryable diagnostics. Reuse a bounded line pool.
@@ -961,7 +1325,7 @@ return Overlay
 </ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX00000000000000000000000000000011">
+      <Item class="ModuleScript" referent="RBX00000000000000000000000000000017">
         <Properties>
           <string name="Name">PanelClient</string>
           <ProtectedString name="Source">-- In-session QA. Never required outside Studio. Targets the closest registered rig.
@@ -1009,7 +1373,7 @@ function Panel.start(remote)
     box.BorderSizePixel=0
     box.Position=UDim2.fromOffset(10,44)
     box.Size=UDim2.new(1,-20,1,-56)
-    box.CanvasSize=UDim2.fromOffset(0,504)
+    box.CanvasSize=UDim2.fromOffset(0,552)
     box.ScrollBarThickness=4
     box.Visible=false
     box.Parent=gui
@@ -1069,6 +1433,8 @@ function Panel.start(remote)
         message.Text="Logged this sample to client Output."
     end)
     text(box,"TextLabel","Blue sight    /    Gold hearing    /    Green path\nRed memory    /    Closest rig within 350 studs",12,345,280,39)
+    action("Preview scare",0,10,send("previewCue"))
+    action("Reset all cues",1,10,send("resetCues"))
     local function report(kind,p)
         if kind=="notice" then message.Text=tostring(p) return end
         if kind~="probe" or not box.Visible then return end
@@ -1076,7 +1442,7 @@ function Panel.start(remote)
         avatar.Text=Metrics.avatar(player)
         frames.Text=("%.1f FPS   /   p95 %.1f ms\n%d of %d frames over 33.3 ms"):format(fps,tail,bad,n)
         director.Text=("%s   /   %.0f%% tension   /   %d rigs\n%s   /   %d noises"):format(
-            p.active and p.phase or "Paused",p.tension*100,p.count,p.last,p.sounds)
+            p.active and p.phase or "Paused",p.tension*100,p.count,p.last.." / "..(p.cues or 0).." cues",p.sounds)
         local a=p.actor
         if not a then enemy.Text="No registered rig nearby" clear() return end
         enemy.Text=("%s   /   %s   /   %.0f studs\nTarget %s   /   Memory %s\n%d route failures   /   %d nodes"):format(
@@ -1109,7 +1475,7 @@ return Panel
 </ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX00000000000000000000000000000012">
+      <Item class="ModuleScript" referent="RBX00000000000000000000000000000018">
         <Properties>
           <string name="Name">PlayClient</string>
           <ProtectedString name="Source">-- Sends two normalized controls only. No targeting, teleport or inventory API.
@@ -1207,7 +1573,7 @@ return Client
 </ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX00000000000000000000000000000013">
+      <Item class="ModuleScript" referent="RBX00000000000000000000000000000019">
         <Properties>
           <string name="Name">PlayDrive</string>
           <ProtectedString name="Source">-- Scalar handling model shared by the Studio tuner and the server.
@@ -1245,7 +1611,7 @@ return Drive
 </ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX00000000000000000000000000000014">
+      <Item class="ModuleScript" referent="RBX0000000000000000000000000000001A">
         <Properties>
           <string name="Name">PlayState</string>
           <ProtectedString name="Source">-- Server owns one of these per run. No Instances, services or clocks.
@@ -1451,7 +1817,7 @@ return State
 </ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX00000000000000000000000000000015">
+      <Item class="ModuleScript" referent="RBX0000000000000000000000000000001B">
         <Properties>
           <string name="Name">Profiles</string>
           <ProtectedString name="Source">-- Studio fields, rig attributes and defaults stay in sync with TacticalBrain.
@@ -1470,6 +1836,8 @@ Profiles.fields = {
     {"Windup","Strike delay / seconds",0,4,0.05,0.4,0.45,0.75},
     {"Damage","Damage per hit",0,100,1,20,30,70},
     {"AttackCooldown","Recovery / seconds",0.2,10,0.1,2,2,3},
+    {"SightPrioritySeconds","Sight priority / sec",0,12,0.25,0,1.25,2},
+    {"SearchRadius","Search radius / studs",0,80,1,0,14,22},
 }
 Profiles.pacing = {
     {"BuildSeconds","Build / seconds",3,180,1,25},
@@ -1525,7 +1893,198 @@ return Profiles
 </ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX00000000000000000000000000000016">
+      <Item class="ModuleScript" referent="RBX0000000000000000000000000000001C">
+        <Properties>
+          <string name="Name">ScareEffect</string>
+          <ProtectedString name="Source">-- A private viewport keeps the encounter out of the gameplay camera stack.
+-- The miniature and its camera are also used for dock previews in edit mode.
+local Effect={}
+local rgb,cf,angles,v=Color3.fromRGB,CFrame.new,CFrame.Angles,Vector3.new
+
+local function mask(view,watcher)
+    local chalk,ash,soot=rgb(195,179,146),rgb(95,84,75),rgb(12,13,16)
+    local bone,scar=rgb(225,213,182),rgb(87,25,20)
+    local face=Instance.new("Model",view)
+    local function piece(color,x,y,z,w,h,d,roll,box)
+        local p=Instance.new("Part")
+        p.Anchored=true
+        p.CanCollide=false
+        if not box then p.Shape=Enum.PartType.Ball end
+        p.Material=Enum.Material.SmoothPlastic
+        p.Size=v(w,h,d)
+        p.CFrame=cf(x,y,z)*angles(0,0,roll or 0)
+        p.Color=color
+        p.Parent=face
+        return p
+    end
+    face.PrimaryPart=piece(soot,0,0,-0.35,3.75,5,2.5)
+    piece(soot,0,-4,-1,7.5,5,3.5)
+    piece(ash,0,0.7,0.3,3.05,3.45,1.7)
+    piece(chalk,0,1.18,0.62,2.9,2.6,1.46)
+    piece(soot,0,-1.28,0.65,1.62,2.15,0.83)
+    piece(soot,0,-0.26,1.38,0.34,0.6,0.35)
+    local jaw={}
+    local function hinge(p) table.insert(jaw,{part=p,origin=p.CFrame}) end
+    hinge(piece(ash,0,-1.96,0.92,1.36,0.56,0.72))
+    for _,s in ipairs({-1,1}) do
+        piece(chalk,s*1.08,-0.09,0.89,0.63,1.8,0.62,-s*0.4)
+        piece(bone,s*0.76,0.93,1.16,1.42,0.42,0.51,s*0.23)
+        piece(soot,s*0.67,0.46,1.25,1.14,0.96,0.46,s*0.18)
+        local light=piece(watcher and rgb(255,169,49) or rgb(255,72,50),
+            s*0.62,0.44,1.495,0.135,watcher and 0.5 or 0.17,0.09)
+        light.Material=Enum.Material.Neon
+        piece(ash,s*0.78,-0.25,1.12,0.14,1.27,0.12,-0.15*s,true)
+        piece(scar,s*0.58,-0.31,1.18,0.055,1.03,0.075,s*0.08,true)
+        piece(chalk,s*0.22,0.12,1.29,0.25,1.07,0.4,s*0.21)
+        hinge(piece(ash,s*0.8,-1.46,0.83,0.38,1.57,0.45,-s*0.35))
+        for i=1,4 do
+            local x=s*(i-0.5)*0.19
+            local len=0.34+0.12*((i+1)%3)
+            piece(bone,x,-0.75+0.055*i,1.09,0.13,len,0.19,-s*0.14)
+            hinge(piece(bone,x*0.87,-1.76+0.05*i,1.17,0.125,len*0.81,0.15,s*0.13))
+        end
+        for i=1,4 do
+            local x=s*(1.7+i*0.26)
+            piece(ash,x,-1.38+i*0.18,0.6,0.21,2.85,0.29,s*0.24)
+            piece(chalk,x-s*0.48,0.22+i*0.17,0.67,0.18,0.69,0.23,s*0.83)
+        end
+    end
+    return function(open)
+        for _,entry in ipairs(jaw) do
+            entry.part.CFrame=cf(0,-open*0.56,-open*0.14)*entry.origin*angles(-open*0.28,0,0)
+        end
+    end
+end
+
+-- Smooth, single attack and fade. Deliberately no repeating white flashes.
+function Effect.sample(t)
+    local attack=math.clamp(t/0.29,0,1)
+    local release=math.clamp((1-t)/0.28,0,1)
+    return 1-(1-attack)^3,math.min(1,t*12,release)
+end
+
+function Effect.play(parent,data,soft)
+    local style=data.style
+    if style=="None" or data.intensity==0 then return function()end end
+    local layer=Instance.new("Frame")
+    layer.Name="Machine effect"
+    layer.Size=UDim2.fromScale(1,1)
+    layer.BorderSizePixel=0
+    layer.BackgroundColor3=rgb(5,7,10)
+    layer.BackgroundTransparency=1
+    layer.ClipsDescendants=true
+    layer.Parent=parent
+    local watcher=style=="Watcher"
+    local picture,view,camera,hinge
+    if not soft and style~="Blackout" then
+        if data.image and data.image~="" then
+            picture=Instance.new("ImageLabel")
+            picture.Image="rbxassetid://"..data.image
+            picture.ScaleType=Enum.ScaleType.Fit
+        else
+            view=Instance.new("ViewportFrame")
+            view.Ambient=watcher and rgb(39,54,64) or rgb(77,54,50)
+            view.LightColor=watcher and rgb(166,209,231) or rgb(255,219,176)
+            view.LightDirection=v(1,-0.5,-0.65)
+            camera=Instance.new("Camera",view)
+            camera.FieldOfView=53
+            view.CurrentCamera=camera
+            hinge=mask(view,watcher)
+            picture=view
+        end
+        picture.AnchorPoint=Vector2.new(0.5,0.5)
+        picture.BackgroundTransparency=1
+        picture.ImageTransparency=1
+        picture.Parent=layer
+    end
+    local sound
+    if not soft and not data.preview then
+        sound=Instance.new("Sound")
+        local custom=data.sound and data.sound~=""
+        sound.SoundId=custom and "rbxassetid://"..data.sound or "rbxasset://sounds/impact_water.mp3"
+        sound.PlaybackSpeed=custom and 1 or (watcher and 0.48 or 0.69)
+        sound.Volume=0.4*data.intensity
+        sound.Parent=layer
+        sound:Play()
+    end
+    local elapsed,link=0,nil
+    local function clear()
+        if link then link:Disconnect() link=nil end
+        layer:Destroy()
+    end
+    local function render(dt)
+        elapsed+=dt
+        if elapsed&gt;=data.length or not layer.Parent then clear() return end
+        local t=elapsed/data.length
+        local attack,opacity=Effect.sample(t)
+        local a=data.intensity
+        layer.BackgroundTransparency=1-opacity*(soft and 0.22 or 0.95)*a
+        if sound then sound.Volume=0.4*a*math.min(1,(1-t)*5) end
+        if picture then
+            local jolt=a*math.sin(t*33)*math.exp(-7*t)
+            local x=watcher and (0.94-0.39*attack+0.22*t) or 0.5+0.026*jolt
+            local scale=view and 1 or (0.6+attack*0.55)
+            picture.Position=UDim2.fromScale(x,0.5+0.025*jolt)
+            picture.Size=UDim2.fromScale(scale,scale)
+            picture.ImageTransparency=1-opacity*a
+            if view then
+                local depth=watcher and (10-4*attack+1.4*t) or (13-8.8*attack+0.65*t)
+                camera.CFrame=cf(jolt*0.18,0.4-0.7*attack,depth)*angles(0,0,
+                    watcher and (0.41-0.35*t) or (-0.17+0.24*attack+jolt*0.12))
+                hinge(watcher and 0.1 or attack)
+            end
+        end
+    end
+    render(0)
+    link=game:GetService("RunService").Heartbeat:Connect(render)
+    return clear
+end
+
+-- Visual fragments are local, non-queryable and non-colliding. Approximate
+-- ballistic trajectories analytically without allocating physics assemblies.
+function Effect.shatter(bits)
+    local debris=Instance.new("Folder")
+    debris.Name="W13Fragments"
+    debris.Parent=workspace.CurrentCamera
+    local pieces={}
+    for index,source in ipairs(bits) do
+        if index&gt;6 then break end
+        local size=source.size
+        for i=1,8 do
+            local dx,dy,dz=(i%2)-0.5,(math.floor(i/2)%2)-0.5,(math.floor(i/4)%2)-0.5
+            local obj=Instance.new("Part")
+            obj.Anchored=true
+            obj.CanCollide=false
+            obj.CanQuery=false
+            obj.CanTouch=false
+            obj.CastShadow=false
+            obj.Size=size*0.43
+            obj.Color=source.color
+            obj.CFrame=source.frame*cf(dx*size.X*0.5,dy*size.Y*0.5,dz*size.Z*0.5)
+            obj.Parent=debris
+            table.insert(pieces,{obj,obj.CFrame,v(dx*12,6+dy*10,dz*14)})
+        end
+    end
+    local t,link=0,nil
+    local function clear()
+        if link then link:Disconnect() link=nil end
+        debris:Destroy()
+    end
+    link=game:GetService("RunService").Heartbeat:Connect(function(dt)
+        t+=dt
+        if t&gt;=0.85 or not debris.Parent then clear() return end
+        for i,p in ipairs(pieces) do
+            p[1].CFrame=p[2]*angles(t*i,t*3,t*5)+p[3]*t-v(0,workspace.Gravity*t*t*0.5,0)
+            p[1].Transparency=math.clamp((t-0.3)/0.55,0,1)
+        end
+    end)
+    return clear
+end
+return Effect
+</ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX0000000000000000000000000000001D">
         <Properties>
           <string name="Name">TrainingMotion</string>
           <ProtectedString name="Source">-- A local gait for generated rigs while testing an encounter without uploaded
@@ -1610,7 +2169,7 @@ return Motion
 </ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX00000000000000000000000000000017">
+      <Item class="ModuleScript" referent="RBX0000000000000000000000000000001E">
         <Properties>
           <string name="Name">TrainingRig</string>
           <ProtectedString name="Source">-- Original jointed R6 stand-in. The game's final monster mesh is not needed to test AI.
@@ -1675,15 +2234,15 @@ return Rig
       </Item>
     </Item>
   </Item>
-  <Item class="ServerScriptService" referent="RBX00000000000000000000000000000004">
+  <Item class="ServerScriptService" referent="RBX00000000000000000000000000000008">
     <Properties>
       <string name="Name">ServerScriptService</string>
     </Properties>
-    <Item class="Folder" referent="RBX00000000000000000000000000000018">
+    <Item class="Folder" referent="RBX0000000000000000000000000000001F">
       <Properties>
         <string name="Name">Ward13ServerModules</string>
       </Properties>
-      <Item class="ModuleScript" referent="RBX00000000000000000000000000000019">
+      <Item class="ModuleScript" referent="RBX00000000000000000000000000000020">
         <Properties>
           <string name="Name">ConsoleServer</string>
           <ProtectedString name="Source">-- Only created on Studio servers. There is no test remote in a live game.
@@ -1743,7 +2302,11 @@ function Console.start(state)
         if now-s.last&lt;0.35 then return end
         s.last=now
         local result
-        if command=="retry" then result=Play:Fail()
+        if command=="previewCue" and state.previewMachine then result=state.previewMachine(p)
+        elseif command=="resetCues" and state.resetMachines then
+            state.resetMachines()
+            result="Rearmed all machines and restored level outputs."
+        elseif command=="retry" then result=Play:Fail()
         elseif command=="restart" then result=Play:Restart()
         elseif command=="chapter" and type(value)=="string" and #value&lt;=40 then result=Play:SetCheckpoint(value)
         elseif command=="spawn" then result=simulate(p,value)
@@ -1766,7 +2329,7 @@ function Console.start(state)
         end
         local director=runtime.director
         local packet={
-            phase=director.phase, tension=director.tension, last=state.lastEvent,
+            phase=director.phase, tension=director.tension, last=state.lastEvent, cues=state.machineCount or 0,
             count=count, sounds=runtime.bus.sequence, active=runtime.running,
         }
         if best and distance&lt;=350 then
@@ -1807,7 +2370,7 @@ return Console
 </ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX0000000000000000000000000000001A">
+      <Item class="ModuleScript" referent="RBX00000000000000000000000000000021">
         <Properties>
           <string name="Name">EncountersServer</string>
           <ProtectedString name="Source">-- All perception, damage and pacing are owned by HorrorKit in ServerScriptService.
@@ -2000,7 +2563,60 @@ return Encounters
 </ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX0000000000000000000000000000001B">
+      <Item class="ModuleScript" referent="RBX00000000000000000000000000000022">
+        <Properties>
+          <string name="Name">GuideServer</string>
+          <ProtectedString name="Source">-- Optional patrol for a friendly dialogue rig. Never drives an enemy or a player.
+local Navigator=require(script.Parent.HorrorKit.Navigator)
+local Guide={}
+
+function Guide.new(model,root,radius,random)
+    local h=model:FindFirstChildOfClass("Humanoid")
+    local home=model:GetPivot()
+    local nav=Navigator.new(model,root,h,{RepathSeconds=1})
+    local speed=h.WalkSpeed
+    pcall(function() root:SetNetworkOwner(nil) end)
+    local goal,nextPick,stopped=nil,0,false
+    h.WalkSpeed=6
+    local function pause()
+        if not stopped then nav:Stop() end
+        goal,stopped=nil,true
+    end
+    local function step(now,positions)
+        if not root.Parent or not h.Parent or h.Health&lt;=0 or root.Anchored then pause() return end
+        for _,position in pairs(positions) do
+            if (position-root.Position).Magnitude&lt;=14 then
+                pause()
+                nextPick=now+2
+                return
+            end
+        end
+        if goal and (nav:Reached(goal,2) or nav.failures&gt;=2 or now&gt;=nextPick) then
+            pause()
+            nextPick=now+2
+        end
+        if not goal and now&gt;=nextPick then
+            local angle=random:NextNumber(0,math.pi*2)
+            goal=home.Position+Vector3.new(math.cos(angle),0,math.sin(angle))*random:NextNumber(radius*0.35,radius)
+            nextPick=now+8
+        end
+        if goal then stopped=false nav:Move(goal,now) end
+    end
+    local function reset()
+        pause()
+        if model.Parent and root.Parent then model:PivotTo(home) end
+    end
+    local function destroy()
+        nav:Destroy()
+        if h.Parent and h.WalkSpeed==6 then h.WalkSpeed=speed end
+    end
+    return {step=step,reset=reset,destroy=destroy}
+end
+return Guide
+</ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX00000000000000000000000000000023">
         <Properties>
           <string name="Name">LookServer</string>
           <ProtectedString name="Source">--!nonstrict
@@ -2076,7 +2692,301 @@ return Server
 </ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX0000000000000000000000000000001C">
+      <Item class="ModuleScript" referent="RBX00000000000000000000000000000024">
+        <Properties>
+          <string name="Name">MachinesServer</string>
+          <ProtectedString name="Source">-- One scheduler per place. The sole client request is a response to a
+-- short-lived conversation issued by this server to this player and character.
+local Players=game:GetService("Players")
+local Tags=game:GetService("CollectionService")
+local Run=game:GetService("RunService")
+local kit=game:GetService("ReplicatedStorage"):WaitForChild("Ward13Kit")
+local Spec=require(kit:WaitForChild("Machine"))
+local Stage=require(script.Parent.StageServer)
+local Guide=require(script.Parent.GuideServer)
+local Play=require(script.Parent.PlayServer)
+local Machines={}
+local active
+
+local function running()
+    local phase=workspace:GetAttribute("W13Phase")
+    return phase==nil or phase=="Running"
+end
+local function avatar(p)
+    if not p or p.Parent~=Players or (workspace:GetAttribute("W13Phase") and not p:GetAttribute("W13Slot")) then return end
+    local model=p.Character
+    local h=model and model:FindFirstChildOfClass("Humanoid")
+    local root=model and model:FindFirstChild("HumanoidRootPart")
+    if h and h.Health&gt;0 and root and root:IsA("BasePart") and model:IsDescendantOf(workspace) then return root end
+end
+
+local function exists(m)
+    return m.host:IsDescendantOf(workspace) and m.point:IsDescendantOf(workspace)
+        and (not m.npc or (m.npc.Parent==m.host and m.npc.Health&gt;0))
+end
+local function canUse(m,p)
+    local root=avatar(p)
+    if not root or not running() or not exists(m) or not m.config.Enabled then return false end
+    local origin=p.Character:FindFirstChild("Head") or root
+    local d=m.point.Position-origin.Position
+    if d.Magnitude&gt;11 then return false end
+    local ray=RaycastParams.new()
+    ray.FilterType=Enum.RaycastFilterType.Exclude
+    ray.FilterDescendantsInstances={p.Character}
+    ray.RespectCanCollide=true
+    local hit=workspace:Raycast(origin.Position,d,ray)
+    return not hit or hit.Instance==m.host or hit.Instance:IsDescendantOf(m.host)
+end
+
+-- Trusted server code may trigger a Manual machine after validating an action.
+function Machines.trigger(host,p)
+    return active~=nil and active(host,p,"Manual")
+end
+
+function Machines.start(state)
+    assert(not active and not kit:FindFirstChild("W13Machines"),"Machines already started")
+    local remote=Instance.new("RemoteEvent")
+    remote.Name="W13Machines"
+    local stage=Stage.new(state.runtime.bus)
+    local links,records,outputs,rooms={}, {}, {}, {}
+    local sessions,lastUse,quietUntil={}, {}, {}
+    local serial=0
+    local random=Random.new(workspace:GetAttribute("W13Seed") or 42)
+    local function listen(signal,fn) table.insert(links,signal:Connect(fn)) end
+
+    local function cue(m,p,preview)
+        local c=m.config
+        if c.Style=="None" then return end
+        remote:FireClient(p,"cue",{style=c.Style,length=c.Length,intensity=c.Intensity/100,
+            sound=c.Sound,image=c.Image,preview=preview==true})
+    end
+
+    local function fire(m,p,now)
+        local c=m.config
+        local shards={}
+        for obj,mode in pairs(outputs[c.Channel] or {}) do
+            if obj:IsDescendantOf(workspace) and not Spec.checkOutput(obj,c.Channel,mode) then
+                local bits=stage:apply(obj,mode,now,c.Hold)
+                if bits and #shards&lt;12 then table.insert(shards,bits) end
+            end
+        end
+        for _,other in ipairs(Players:GetPlayers()) do
+            local root=avatar(other)
+            if not root then continue end
+            local distance=(root.Position-m.point.Position).Magnitude
+            if #shards&gt;0 and distance&lt;160 then remote:FireClient(other,"shards",shards) end
+            local recipient=other==p or c.Audience=="Party" or (c.Audience=="Nearby" and distance&lt;=c.Radius)
+            if recipient and c.Style~="None" and now&gt;=(quietUntil[other] or 0) then
+                quietUntil[other]=now+c.Length+0.6
+                cue(m,other)
+            end
+        end
+        state.lastEvent="Cue / "..m.host.Name
+        state.machineCount+=1
+    end
+
+    local function request(host,p,kind)
+        local m=records[host]
+        local ending=kind=="Exit" and workspace:GetAttribute("W13Phase")=="Complete"
+        if not m or m.config.Trigger~=kind or (not running() and not ending) or not avatar(p) or not exists(m) then return false end
+        local key=m.config.Audience=="Player" and p or m
+        local gate=m.gates[key] or {}
+        m.gates[key]=gate
+        local now=os.clock()
+        if gate.waiting or not Spec.roll(m.config,gate,now,random) then return false end
+        if m.config.Delay==0 then
+            fire(m,p,now)
+        else
+            gate.waiting={time=now+m.config.Delay,player=p,life=p.Character,chapter=workspace:GetAttribute("W13Chapter")}
+        end
+        return true
+    end
+    local function attempt(m,p)
+        local now=os.clock()
+        if now&lt;(lastUse[p] or 0) then return end
+        lastUse[p]=now+0.35
+        if not canUse(m,p) then return end
+        local c=m.config
+        if c.Trigger=="Prompt" then request(m.host,p,"Prompt") return end
+        serial+=1
+        sessions[p]={record=m,life=p.Character,id=serial,expires=now+12}
+        remote:FireClient(p,"talk",{id=serial,line=c.Line,risk=c.Risk,safe=c.Safe})
+    end
+    listen(remote.OnServerEvent,function(p,id,choice)
+        local s=sessions[p]
+        if not s or id~=s.id or (choice~="safe" and choice~="risk") then return end
+        sessions[p]=nil
+        local m=s.record
+        if os.clock()&gt;=s.expires or m~=records[m.host] or p.Character~=s.life or not canUse(m,p) then return end
+        if choice=="safe" then
+            remote:FireClient(p,"text",m.config.Reply)
+        elseif not request(m.host,p,"Dialogue") then
+            remote:FireClient(p,"text","Nothing moved.")
+        end
+    end)
+
+    local function bind(host)
+        if records[host] or not host:IsDescendantOf(workspace) then return end
+        local c,err=Spec.read(host)
+        err=err or Spec.checkHost(host,c)
+        if err then warn("[Ward 13] Skipped machine",host,err) return end
+        if not c.Enabled or (host:IsA("Model") and Players:GetPlayerFromCharacter(host)) then return end
+        local point=host:IsA("Model") and host.HumanoidRootPart or host
+        local m={host=host,point=point,config=c,gates={},inside={}}
+        if host:IsA("Model") then
+            m.npc=host:FindFirstChildOfClass("Humanoid")
+            if c.Wander&gt;0 then m.guide=Guide.new(host,point,c.Wander,random) end
+        end
+        records[host]=m
+        remote:SetAttribute("HasMachines",true)
+        if c.Trigger=="Enter" then rooms[m]=true end
+        if c.Trigger=="Prompt" or c.Trigger=="Dialogue" then
+            local use=Instance.new("ProximityPrompt")
+            use.Name="W13Interact"
+            use.ActionText=c.Trigger=="Prompt" and "Inspect" or "Talk"
+            use.ObjectText=host.Name
+            use.MaxActivationDistance=9
+            use.HoldDuration=0.2
+            use.RequiresLineOfSight=false
+            use.Triggered:Connect(function(p) if records[host]==m then attempt(m,p) end end)
+            use.Parent=point
+            m.prompt=use
+        end
+    end
+    local function remove(host)
+        local m=records[host]
+        if not m then return end
+        rooms[m],records[host]=nil,nil
+        if not next(records) then remote:SetAttribute("HasMachines",false) end
+        if m.guide then m.guide.destroy() end
+        if m.prompt then m.prompt:Destroy() end
+        for p,s in pairs(sessions) do
+            if s.record==m then sessions[p]=nil remote:FireClient(p,"close") end
+        end
+    end
+    local function addOutput(obj)
+        local channel,mode=obj:GetAttribute("W13Channel"),obj:GetAttribute("W13OutputMode")
+        if not Spec.checkOutput(obj,channel,mode) then
+            outputs[channel]=outputs[channel] or {}
+            outputs[channel][obj]=mode
+        end
+    end
+    local function dropOutput(obj)
+        for _,group in pairs(outputs) do group[obj]=nil end
+        stage:release(obj)
+    end
+    local function watch(tag,add,drop)
+        listen(Tags:GetInstanceAddedSignal(tag),add)
+        listen(Tags:GetInstanceRemovedSignal(tag),drop)
+        for _,obj in ipairs(Tags:GetTagged(tag)) do add(obj) end
+    end
+    watch("W13Output",addOutput,dropOutput)
+    watch("W13Machine",bind,remove)
+    listen(Play.Actions.Event,function(p,obj,kind) request(obj,p,kind) end)
+    local function reset()
+        stage:reset()
+        table.clear(sessions)
+        table.clear(quietUntil)
+        table.clear(lastUse)
+        for _,m in pairs(records) do
+            table.clear(m.gates)
+            table.clear(m.inside)
+            if m.guide then m.guide.reset() end
+        end
+        remote:FireAllClients("reset")
+        state.machineCount=0
+    end
+    listen(Play.Restarted.Event,reset)
+    listen(workspace:GetAttributeChangedSignal("W13Phase"),function() if not running() then reset() end end)
+    listen(Players.PlayerRemoving,function(p)
+        sessions[p],lastUse[p],quietUntil[p]=nil,nil,nil
+        for _,m in pairs(records) do m.gates[p],m.inside[p]=nil,nil end
+    end)
+    local elapsed=0
+    listen(Run.Heartbeat,function(dt)
+        elapsed+=dt
+        if elapsed&lt;0.1 then return end
+        elapsed=0
+        local now=os.clock()
+        stage:tick(now)
+        local playing=running()
+        if not next(records) or (not playing and workspace:GetAttribute("W13Phase")~="Complete") then return end
+        local positions={}
+        for _,p in ipairs(Players:GetPlayers()) do
+            local root=avatar(p)
+            if root then positions[p]=root.Position end
+        end
+        for p,s in pairs(sessions) do
+            if now&gt;=s.expires or p.Character~=s.life or not positions[p] or not exists(s.record)
+                or (positions[p]-s.record.point.Position).Magnitude&gt;12 then
+                sessions[p]=nil
+                remote:FireClient(p,"close")
+            end
+        end
+        for _,m in pairs(records) do
+            if not playing and m.config.Trigger~="Exit" then continue end
+            if m.guide and exists(m) then m.guide.step(now,positions) end
+            if rooms[m] then
+                for p in pairs(m.inside) do if not positions[p] then m.inside[p]=nil end end
+                for p,pos in pairs(positions) do
+                    if exists(m) and Spec.inside(m.point,pos) then
+                        if m.inside[p]~=p.Character then
+                            m.inside[p]=p.Character
+                            request(m.host,p,"Enter")
+                        end
+                    else
+                        m.inside[p]=nil
+                    end
+                end
+            end
+            for _,gate in pairs(m.gates) do
+                local pending=gate.waiting
+                if pending and now&gt;=pending.time then
+                    gate.waiting=nil
+                    local p=pending.player
+                    if exists(m) and positions[p] and p.Character==pending.life and workspace:GetAttribute("W13Chapter")==pending.chapter then
+                        fire(m,p,now)
+                    else
+                        gate.count-=1
+                    end
+                end
+            end
+        end
+    end)
+    if Run:IsStudio() then
+        state.previewMachine=function(p)
+            local root=avatar(p)
+            if not root then return "Wait for a live player." end
+            local best,dist=nil,math.huge
+            for _,m in pairs(records) do
+                if exists(m) and m.config.Style~="None" then
+                    local d=(root.Position-m.point.Position).Magnitude
+                    if d&lt;dist then best,dist=m,d end
+                end
+            end
+            if not best then return "No active visual machines." end
+            cue(best,p,true)
+            return "Preview / "..best.host.Name.." / no level changes"
+        end
+        state.resetMachines=reset
+    end
+    state.machineCount=0
+    active=request
+    remote.Parent=kit
+    return function()
+        active=nil
+        for _,link in ipairs(links) do link:Disconnect() end
+        for host in pairs(records) do remove(host) end
+        reset()
+        state.previewMachine,state.resetMachines=nil,nil
+        remote:Destroy()
+    end
+end
+return Machines
+</ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX00000000000000000000000000000025">
         <Properties>
           <string name="Name">PlayServer</string>
           <ProtectedString name="Source">-- One server, one two-player party. The first slot supports solo Studio tests.
@@ -2403,7 +3313,7 @@ return Play
 </ProtectedString>
         </Properties>
       </Item>
-      <Item class="ModuleScript" referent="RBX0000000000000000000000000000001D">
+      <Item class="ModuleScript" referent="RBX00000000000000000000000000000026">
         <Properties>
           <string name="Name">PlaySledServer</string>
           <ProtectedString name="Source">-- Physical suspension uses three snow probes, one suspension force at the
@@ -2604,11 +3514,90 @@ return Sled
 </ProtectedString>
         </Properties>
       </Item>
-      <Item class="Folder" referent="RBX0000000000000000000000000000001E">
+      <Item class="ModuleScript" referent="RBX00000000000000000000000000000027">
+        <Properties>
+          <string name="Name">StageServer</string>
+          <ProtectedString name="Source">-- Reversible level cues. Each target has exactly one baseline and one deadline.
+local Stage={}
+Stage.__index=Stage
+
+function Stage.new(bus)
+    return setmetatable({bus=bus,active={}},Stage)
+end
+
+local function restore(self,obj,save)
+    self.active[obj]=nil
+    if not obj.Parent then return end
+    if obj:IsA("Light") then
+        obj.Enabled=save.enabled
+    elseif obj:IsA("Sound") then
+        obj:Stop()
+    else
+        obj.Transparency=save.alpha
+        obj.CanCollide=save.solid
+        obj.CanQuery=save.query
+        obj.CanTouch=save.touch
+    end
+end
+
+function Stage:apply(obj,mode,now,hold)
+    if mode=="Decoy" then
+        self.bus:Emit(obj.Position,65,obj)
+        return
+    end
+    local save=self.active[obj]
+    if not save then
+        save={}
+        if obj:IsA("Light") then
+            save.enabled=obj.Enabled
+        elseif obj:IsA("Sound") then
+            if obj.IsPlaying then return end
+        else
+            save.alpha,save.solid,save.query,save.touch=obj.Transparency,obj.CanCollide,obj.CanQuery,obj.CanTouch
+        end
+        self.active[obj]=save
+    end
+    save.untilTime=hold==0 and math.huge or now+hold
+    if mode=="Play sound" then
+        obj:Play()
+    elseif obj:IsA("Light") then
+        obj.Enabled=mode=="Illuminate"
+    elseif mode=="Reveal" then
+        obj.Transparency=0
+    elseif mode=="Seal" then
+        obj.CanQuery=true
+        obj.CanCollide=true
+        obj.Transparency=0
+    else
+        obj.CanCollide=false
+        obj.CanQuery=false
+        obj.CanTouch=false
+        obj.Transparency=1
+        if mode=="Shatter" then
+            return {frame=obj.CFrame,size=obj.Size,color=obj.Color}
+        end
+    end
+end
+function Stage:release(obj)
+    if self.active[obj] then restore(self,obj,self.active[obj]) end
+end
+function Stage:tick(now)
+    for obj,save in pairs(self.active) do
+        if now&gt;=save.untilTime or not obj:IsDescendantOf(workspace) then restore(self,obj,save) end
+    end
+end
+function Stage:reset()
+    for obj,save in pairs(self.active) do restore(self,obj,save) end
+end
+return Stage
+</ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="Folder" referent="RBX00000000000000000000000000000028">
         <Properties>
           <string name="Name">HorrorKit</string>
         </Properties>
-        <Item class="ModuleScript" referent="RBX0000000000000000000000000000001F">
+        <Item class="ModuleScript" referent="RBX00000000000000000000000000000029">
           <Properties>
             <string name="Name">Atmosphere</string>
             <ProtectedString name="Source">-- Tag lights or light containers HK_Flicker. Restores original enabled states.
@@ -2636,7 +3625,7 @@ return Atmosphere
 </ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX00000000000000000000000000000020">
+        <Item class="ModuleScript" referent="RBX0000000000000000000000000000002A">
           <Properties>
             <string name="Name">Director</string>
             <ProtectedString name="Source">-- Server-side encounter scheduler. Supply a Seed for repeatable event selection.
@@ -2734,7 +3723,7 @@ return Director
 </ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX00000000000000000000000000000021">
+        <Item class="ModuleScript" referent="RBX0000000000000000000000000000002B">
           <Properties>
             <string name="Name">EncounterRuntime</string>
             <ProtectedString name="Source">-- Server-side movement sampling, encounter pacing and tactical NPC updates.
@@ -2946,7 +3935,7 @@ return Runtime
 </ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX00000000000000000000000000000022">
+        <Item class="ModuleScript" referent="RBX0000000000000000000000000000002C">
           <Properties>
             <string name="Name">EnemyBrain</string>
             <ProtectedString name="Source">-- Compatibility import for existing places. Install TacticalBrain and Navigator beside this module.
@@ -2954,7 +3943,7 @@ return require(script.Parent.TacticalBrain)
 </ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX00000000000000000000000000000023">
+        <Item class="ModuleScript" referent="RBX0000000000000000000000000000002D">
           <Properties>
             <string name="Name">EnemySettings</string>
             <ProtectedString name="Source">-- Shared by the tagged example and the Studio editor. The brain itself accepts
@@ -3034,7 +4023,7 @@ return Settings
 </ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX00000000000000000000000000000024">
+        <Item class="ModuleScript" referent="RBX0000000000000000000000000000002E">
           <Properties>
             <string name="Name">Navigator</string>
             <ProtectedString name="Source">-- One navigator per rig. Only Move issues waypoint commands, never a path callback.
@@ -3189,7 +4178,7 @@ return Navigator
 </ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX00000000000000000000000000000025">
+        <Item class="ModuleScript" referent="RBX0000000000000000000000000000002F">
           <Properties>
             <string name="Name">NoiseBus</string>
             <ProtectedString name="Source">-- Server-side acoustic events. Share one bus across all enemies in an encounter.
@@ -3263,7 +4252,7 @@ return NoiseBus
 </ProtectedString>
           </Properties>
         </Item>
-        <Item class="ModuleScript" referent="RBX00000000000000000000000000000026">
+        <Item class="ModuleScript" referent="RBX00000000000000000000000000000030">
           <Properties>
             <string name="Name">TacticalBrain</string>
             <ProtectedString name="Source">-- Server-side perception and combat. Step never waits for a path or an attack.
@@ -3631,17 +4620,20 @@ return Brain
         </Item>
       </Item>
     </Item>
-    <Item class="Script" referent="RBX00000000000000000000000000000028">
+    <Item class="Script" referent="RBX00000000000000000000000000000032">
       <Properties>
         <string name="Name">Ward13Server</string>
         <ProtectedString name="Source">local run=game:GetService("RunService")
 local modules=script.Parent:WaitForChild("Ward13ServerModules")
 local cleanup={}
 local sample=script:FindFirstChild("Sample")
-if sample then
+local lab=script:FindFirstChild("LabSample")
+if sample or lab then
     -- This branch exists in the disposable test place only.
     assert(run:IsStudio(),"Use the DevKit plugin to author a place before publishing.")
-    require(sample.plugin.Range).insert()
+    local instructions=workspace:FindFirstChild("W13PlayInstructions")
+    if instructions and instructions:FindFirstChild("StartHere") then instructions:Destroy() end
+    if lab then require(lab.plugin.Lab).insert() else require(sample.plugin.Range).insert() end
 end
 
 local function start(name,...)
@@ -3661,6 +4653,7 @@ local ok,err=pcall(function()
     start("LookServer")
     start("PlayServer")
     local state=start("EncountersServer")
+    start("MachinesServer",state)
     if run:IsStudio() then start("ConsoleServer",state) end
 end)
 if not ok then
@@ -3671,15 +4664,15 @@ end
         <bool name="Disabled">false</bool>
         <token name="RunContext">0</token>
       </Properties>
-      <Item class="Folder" referent="RBX00000000000000000000000000000029">
+      <Item class="Folder" referent="RBX00000000000000000000000000000033">
         <Properties>
           <string name="Name">Sample</string>
         </Properties>
-        <Item class="Folder" referent="RBX0000000000000000000000000000002A">
+        <Item class="Folder" referent="RBX00000000000000000000000000000034">
           <Properties>
             <string name="Name">plugin</string>
           </Properties>
-          <Item class="ModuleScript" referent="RBX0000000000000000000000000000002B">
+          <Item class="ModuleScript" referent="RBX00000000000000000000000000000035">
             <Properties>
               <string name="Name">Look</string>
               <ProtectedString name="Source">--!nonstrict
@@ -4040,7 +5033,7 @@ return Look
 </ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX0000000000000000000000000000002C">
+          <Item class="ModuleScript" referent="RBX00000000000000000000000000000036">
             <Properties>
               <string name="Name">Play</string>
               <ProtectedString name="Source">-- Course + vehicle workshop. Both model factories return detached models.
@@ -4329,7 +5322,7 @@ return Play
 </ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX0000000000000000000000000000002D">
+          <Item class="ModuleScript" referent="RBX00000000000000000000000000000037">
             <Properties>
               <string name="Name">Range</string>
               <ProtectedString name="Source">-- One integrated, disposable sample. The plugin and the test place share this factory.
@@ -4340,6 +5333,7 @@ local Look=require(script.Parent.Look)
 local Rig=require(script.Parent.Parent.runtime.TrainingRig)
 local Profiles=require(script.Parent.Parent.runtime.Profiles)
 local State=require(script.Parent.Parent.runtime.PlayState)
+local Spec=require(script.Parent.Parent.runtime.Machine)
 local Range={}
 
 local function part(host,name,frame,size,hex,solid)
@@ -4472,6 +5466,18 @@ function Range.make()
     local pack=action(part(theatre,"Battery",hall*C(-10,1.2,-58),V(1,2,1),"91D8D0"),"Search",nil,"Cells")
     pack:SetAttribute("W13Loot","Battery")
 
+    local threshold=part(theatre,"Stage fright",hall*C(0,4,-41),V(10,8,6))
+    local entrance=Spec.defaults()
+    entrance.Channel,entrance.Style,entrance.Hold="Theatre","Watcher",3
+    Spec.bind(threshold,entrance)
+    for _,o in ipairs(theatre:GetDescendants()) do
+        if o:IsA("Light") then Spec.link(o,"Theatre","Blackout") end
+    end
+    local rattle=Spec.defaults()
+    rattle.Trigger,rattle.Channel,rattle.Delay="Search","Rattle",0.5
+    Spec.bind(pack,rattle)
+    Spec.link(part(theatre,"Loose grille",hall*C(-11,3,-63),V(2,5,0.4),"914C3B",true),"Rattle","Shatter")
+
     local bay=C(95,42,140)
     local relay=Play.demo(bay)
     relay.Parent=sample
@@ -4500,7 +5506,7 @@ end
 
 function Range.insert()
     local storage=game:GetService("ReplicatedStorage")
-    assert(not workspace:FindFirstChild("Ward13Benchmark"),"Benchmark already present.")
+    assert(not workspace:FindFirstChild("Ward13Benchmark") and not workspace:FindFirstChild("Ward13ScareLab"),"Use a fresh place for each sample.")
     assert(not workspace:FindFirstChild("WARD13"),"Use a fresh file, not your existing ward.")
     assert(not storage:FindFirstChild("W13Shots") and not storage:FindFirstChild("W13Look"),
         "Choose a fresh Baseplate without existing looks or shots.")
@@ -4522,7 +5528,7 @@ return Range
 </ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX0000000000000000000000000000002E">
+          <Item class="ModuleScript" referent="RBX00000000000000000000000000000038">
             <Properties>
               <string name="Name">World</string>
               <ProtectedString name="Source">local Plan = require(script.Parent.WorldPlan)
@@ -4861,7 +5867,7 @@ return World
 </ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX0000000000000000000000000000002F">
+          <Item class="ModuleScript" referent="RBX00000000000000000000000000000039">
             <Properties>
               <string name="Name">WorldBuild</string>
               <ProtectedString name="Source">-- Each builder stages a complete Model off the DataModel. The plugin owns insertion.
@@ -5167,7 +6173,7 @@ return Build
 </ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX00000000000000000000000000000030">
+          <Item class="ModuleScript" referent="RBX0000000000000000000000000000003A">
             <Properties>
               <string name="Name">WorldPlan</string>
               <ProtectedString name="Source">-- Route coordinates are studs right, up, downhill (-Z) from the first gate.
@@ -5284,11 +6290,11 @@ return Plan
             </Properties>
           </Item>
         </Item>
-        <Item class="Folder" referent="RBX00000000000000000000000000000031">
+        <Item class="Folder" referent="RBX0000000000000000000000000000003B">
           <Properties>
             <string name="Name">runtime</string>
           </Properties>
-          <Item class="ModuleScript" referent="RBX00000000000000000000000000000032">
+          <Item class="ModuleScript" referent="RBX0000000000000000000000000000003C">
             <Properties>
               <string name="Name">LookCamera</string>
               <ProtectedString name="Source">--!nonstrict
@@ -5354,7 +6360,7 @@ return Camera
 </ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX00000000000000000000000000000033">
+          <Item class="ModuleScript" referent="RBX0000000000000000000000000000003D">
             <Properties>
               <string name="Name">LookEnvironment</string>
               <ProtectedString name="Source">--!nonstrict
@@ -5571,7 +6577,7 @@ return Environment
 </ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX00000000000000000000000000000034">
+          <Item class="ModuleScript" referent="RBX0000000000000000000000000000003E">
             <Properties>
               <string name="Name">LookMath</string>
               <ProtectedString name="Source">--!nonstrict
@@ -5708,7 +6714,7 @@ return M
 </ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX00000000000000000000000000000035">
+          <Item class="ModuleScript" referent="RBX0000000000000000000000000000003F">
             <Properties>
               <string name="Name">LookMotion</string>
               <ProtectedString name="Source">--!nonstrict
@@ -5760,7 +6766,159 @@ return Motion
 </ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX00000000000000000000000000000036">
+          <Item class="ModuleScript" referent="RBX00000000000000000000000000000040">
+            <Properties>
+              <string name="Name">Machine</string>
+              <ProtectedString name="Source">-- The editor, runtime and preflight share one schema. Only designer-authored
+-- attributes are used. No client chooses a position, recipient or asset.
+local Machine = {}
+Machine.triggers = {"Enter","Prompt","Dialogue","Fuse","Door","Search","Circuit","Checkpoint","Exit","Crash","Manual"}
+Machine.styles = {"Lunge","Watcher","Blackout","None"}
+Machine.audiences = {"Player","Nearby","Party"}
+Machine.outputs = {"Blackout","Illuminate","Shatter","Open","Seal","Reveal","Decoy","Play sound"}
+Machine.choices = {Trigger=Machine.triggers, Style=Machine.styles, Audience=Machine.audiences}
+-- Key, display label, minimum, maximum, step, default
+Machine.fields = {
+    {"Chance","Chance / %",0,100,1,100},
+    {"Delay","Lead-in / sec",0,15,0.1,0.2},
+    {"Length","Scare / sec",0.3,4,0.05,0.95},
+    {"Intensity","Intensity / %",0,100,1,75},
+    {"Cooldown","Rearm / sec",1,180,1,12},
+    {"Limit","Uses / 0 unlimited",0,100,1,1},
+    {"Radius","Nearby / studs",2,150,1,32},
+    {"Hold","Level hold / 0 latch",0,120,0.5,4},
+    {"Wander","Guide roam / studs",0,45,1,0},
+}
+Machine.text = {
+    {"Channel","Level channel","",32},
+    {"Line","Conversation","Did you hear that behind the door?",130},
+    {"Risk","Risky choice","Open the hatch",36},
+    {"Safe","Safe choice","Leave it alone",36},
+    {"Reply","Safe response","Keep your voice down.",100},
+    {"Sound","Sound ID","",18},
+    {"Image","Optional image ID","",18},
+}
+local function channel(s)
+    return type(s)=="string" and #s&lt;=32 and s:match("^[%w_%-]+$")~=nil
+end
+function Machine.defaults()
+    local c={Enabled=true}
+    for k,v in pairs(Machine.choices) do c[k]=v[1] end
+    for _,f in ipairs(Machine.fields) do c[f[1]]=f[6] end
+    for _,f in ipairs(Machine.text) do c[f[1]]=f[3] end
+    return c
+end
+
+function Machine.validate(c)
+    if type(c.Enabled)~="boolean" then return "Invalid enabled flag" end
+    for key,values in pairs(Machine.choices) do
+        if not table.find(values,c[key]) then return "Invalid "..key end
+    end
+    for _,f in ipairs(Machine.fields) do
+        local x=c[f[1]]
+        if type(x)~="number" or not (x&gt;=f[3] and x&lt;=f[4]) or (f[1]=="Limit" and x%1~=0) then
+            return "Invalid "..f[2]
+        end
+    end
+    for _,f in ipairs(Machine.text) do
+        local s=c[f[1]]
+        if type(s)~="string" or #s&gt;f[4] or s:find("%c") then return "Check "..f[2].." (max "..f[4].." bytes)" end
+    end
+    if c.Channel~="" and not channel(c.Channel) then return "Channel needs letters, digits, - or _" end
+    for _,key in ipairs({"Image","Sound"}) do
+        if c[key]~="" and not c[key]:match("^[1-9]%d*$") then return key.." needs a numeric asset ID or a blank field" end
+    end
+    if c.Trigger=="Dialogue" and (not c.Line:find("%S") or not c.Risk:find("%S") or not c.Safe:find("%S")) then
+        return "Enter a line and both choices"
+    end
+end
+
+function Machine.read(obj)
+    local c=Machine.defaults()
+    for key in pairs(c) do
+        local v=obj:GetAttribute("W13M"..key)
+        if v~=nil then c[key]=v end
+    end
+    return c,Machine.validate(c)
+end
+
+function Machine.checkHost(host,c)
+    if host:IsA("Model") then
+        if c.Trigger~="Dialogue" then return "NPCs need the Dialogue trigger" end
+        local root=host:FindFirstChild("HumanoidRootPart")
+        if not root or not root:IsA("BasePart") or not host:FindFirstChildOfClass("Humanoid") then
+            return "Select a character with a Humanoid and HumanoidRootPart"
+        end
+        if host:HasTag("W13Enemy") or host:HasTag("HKEnemy") or host:HasTag("HK_Enemy") then
+            return "Choose a separate NPC without an enemy controller"
+        end
+        if c.Wander&gt;0 and root.Anchored then return "Unanchor a roaming NPC or set roam to 0" end
+    elseif not host:IsA("BasePart") or not host.Anchored or host:IsA("Terrain") then
+        return "Choose an anchored part"
+    elseif c.Trigger~="Enter" and c.Trigger~="Prompt" and c.Trigger~="Dialogue" and c.Trigger~="Manual" then
+        if not host:HasTag("W13Action") or host:GetAttribute("W13Kind")~=c.Trigger then
+            return "Bind this trigger directly to the matching Gameplay action"
+        end
+    elseif host:HasTag("W13Action") and (c.Trigger=="Prompt" or c.Trigger=="Dialogue") then
+        return "Choose a part without another interaction prompt"
+    end
+    if host:HasTag("W13Output") then return "Use a separate level output" end
+end
+
+function Machine.bind(host,c)
+    local err=Machine.validate(c) or Machine.checkHost(host,c)
+    assert(not err,err)
+    for key in pairs(Machine.defaults()) do host:SetAttribute("W13M"..key,c[key]) end
+    host:AddTag("W13Machine")
+end
+
+function Machine.unbind(obj)
+    obj:RemoveTag("W13Machine")
+    for key in pairs(Machine.defaults()) do obj:SetAttribute("W13M"..key,nil) end
+end
+
+function Machine.checkOutput(o,group,mode)
+    if not channel(group) then return "Enter a channel of up to 32 letters, digits, - or _" end
+    if not table.find(Machine.outputs,mode) then return "Unknown level effect" end
+    if o:HasTag("W13Machine") or o:HasTag("W13Action") then return "Keep objectives and machines separate from outputs" end
+    if mode=="Blackout" or mode=="Illuminate" then
+        if not o:IsA("Light") then return "Select lights or a model with lights" end
+    elseif mode=="Play sound" then
+        if not o:IsA("Sound") or o.Looped then return "Select a non-looping Sound" end
+    elseif not o:IsA("BasePart") or o:IsA("Terrain") or not o.Anchored then
+        return "Use anchored scenery for "..mode
+    end
+end
+
+function Machine.link(o,group,mode)
+    local err=Machine.checkOutput(o,group,mode)
+    assert(not err,err)
+    o:SetAttribute("W13Channel",group)
+    o:SetAttribute("W13OutputMode",mode)
+    o:AddTag("W13Output")
+end
+
+function Machine.inside(part,point)
+    local localPoint=part.CFrame:PointToObjectSpace(point)
+    local size=part.Size*0.5
+    return math.abs(localPoint.X)&lt;=size.X and math.abs(localPoint.Y)&lt;=size.Y and math.abs(localPoint.Z)&lt;=size.Z
+end
+
+-- A failed chance roll still consumes a cooldown. Walking in place cannot reroll.
+function Machine.roll(c,gate,now,random)
+    if not c.Enabled or now&lt;(gate.ready or 0) or (c.Limit&gt;0 and (gate.count or 0)&gt;=c.Limit) then return false end
+    gate.ready=now+c.Cooldown
+    if c.Chance==0 or (c.Chance&lt;100 and random:NextNumber(0,100)&gt;=c.Chance) then return false end
+    gate.ready=now+math.max(c.Cooldown,c.Delay+c.Length)
+    gate.count=(gate.count or 0)+1
+    return true
+end
+
+return Machine
+</ProtectedString>
+            </Properties>
+          </Item>
+          <Item class="ModuleScript" referent="RBX00000000000000000000000000000041">
             <Properties>
               <string name="Name">PlayDrive</string>
               <ProtectedString name="Source">-- Scalar handling model shared by the Studio tuner and the server.
@@ -5798,7 +6956,7 @@ return Drive
 </ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX00000000000000000000000000000037">
+          <Item class="ModuleScript" referent="RBX00000000000000000000000000000042">
             <Properties>
               <string name="Name">PlayState</string>
               <ProtectedString name="Source">-- Server owns one of these per run. No Instances, services or clocks.
@@ -6004,7 +7162,7 @@ return State
 </ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX00000000000000000000000000000038">
+          <Item class="ModuleScript" referent="RBX00000000000000000000000000000043">
             <Properties>
               <string name="Name">Profiles</string>
               <ProtectedString name="Source">-- Studio fields, rig attributes and defaults stay in sync with TacticalBrain.
@@ -6023,6 +7181,8 @@ Profiles.fields = {
     {"Windup","Strike delay / seconds",0,4,0.05,0.4,0.45,0.75},
     {"Damage","Damage per hit",0,100,1,20,30,70},
     {"AttackCooldown","Recovery / seconds",0.2,10,0.1,2,2,3},
+    {"SightPrioritySeconds","Sight priority / sec",0,12,0.25,0,1.25,2},
+    {"SearchRadius","Search radius / studs",0,80,1,0,14,22},
 }
 Profiles.pacing = {
     {"BuildSeconds","Build / seconds",3,180,1,25},
@@ -6078,7 +7238,7 @@ return Profiles
 </ProtectedString>
             </Properties>
           </Item>
-          <Item class="ModuleScript" referent="RBX00000000000000000000000000000039">
+          <Item class="ModuleScript" referent="RBX00000000000000000000000000000044">
             <Properties>
               <string name="Name">TrainingRig</string>
               <ProtectedString name="Source">-- Original jointed R6 stand-in. The game's final monster mesh is not needed to test AI.
@@ -6145,15 +7305,15 @@ return Rig
       </Item>
     </Item>
   </Item>
-  <Item class="StarterPlayer" referent="RBX00000000000000000000000000000005">
+  <Item class="StarterPlayer" referent="RBX00000000000000000000000000000009">
     <Properties>
       <string name="Name">StarterPlayer</string>
     </Properties>
-    <Item class="StarterPlayerScripts" referent="RBX00000000000000000000000000000006">
+    <Item class="StarterPlayerScripts" referent="RBX0000000000000000000000000000000A">
       <Properties>
         <string name="Name">StarterPlayerScripts</string>
       </Properties>
-      <Item class="LocalScript" referent="RBX00000000000000000000000000000027">
+      <Item class="LocalScript" referent="RBX00000000000000000000000000000031">
         <Properties>
           <string name="Name">Ward13Client</string>
           <ProtectedString name="Source">-- Loaded once in PlayerScripts. Replication order of sibling modules is unspecified.
@@ -6169,13 +7329,14 @@ local function start(name,...)
     if not ok then warn("[Ward 13]",name,cleanup)
     elseif cleanup then table.insert(stop,cleanup) end
 end
-for _,name in ipairs({"LookMath","LookCamera","LookEnvironment","Metrics","Overlay","Flashlight"}) do
+for _,name in ipairs({"LookMath","LookCamera","LookEnvironment","Metrics","Overlay","Flashlight","ScareEffect"}) do
     assert(kit:WaitForChild(name,30),"Missing "..name)
 end
 start("PlayClient")
 start("LookClient")
 start("TrainingMotion")
 start("FieldClient")
+start("MachinesClient")
 if game:GetService("RunService"):IsStudio() then
     local probe=kit:WaitForChild("StudioProbe",30)
     if probe then start("PanelClient",probe) end

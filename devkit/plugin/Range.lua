@@ -6,6 +6,7 @@ local Look=require(script.Parent.Look)
 local Rig=require(script.Parent.Parent.runtime.TrainingRig)
 local Profiles=require(script.Parent.Parent.runtime.Profiles)
 local State=require(script.Parent.Parent.runtime.PlayState)
+local Spec=require(script.Parent.Parent.runtime.Machine)
 local Range={}
 
 local function part(host,name,frame,size,hex,solid)
@@ -138,6 +139,18 @@ function Range.make()
     local pack=action(part(theatre,"Battery",hall*C(-10,1.2,-58),V(1,2,1),"91D8D0"),"Search",nil,"Cells")
     pack:SetAttribute("W13Loot","Battery")
 
+    local threshold=part(theatre,"Stage fright",hall*C(0,4,-41),V(10,8,6))
+    local entrance=Spec.defaults()
+    entrance.Channel,entrance.Style,entrance.Hold="Theatre","Watcher",3
+    Spec.bind(threshold,entrance)
+    for _,o in ipairs(theatre:GetDescendants()) do
+        if o:IsA("Light") then Spec.link(o,"Theatre","Blackout") end
+    end
+    local rattle=Spec.defaults()
+    rattle.Trigger,rattle.Channel,rattle.Delay="Search","Rattle",0.5
+    Spec.bind(pack,rattle)
+    Spec.link(part(theatre,"Loose grille",hall*C(-11,3,-63),V(2,5,0.4),"914C3B",true),"Rattle","Shatter")
+
     local bay=C(95,42,140)
     local relay=Play.demo(bay)
     relay.Parent=sample
@@ -166,7 +179,7 @@ end
 
 function Range.insert()
     local storage=game:GetService("ReplicatedStorage")
-    assert(not workspace:FindFirstChild("Ward13Benchmark"),"Benchmark already present.")
+    assert(not workspace:FindFirstChild("Ward13Benchmark") and not workspace:FindFirstChild("Ward13ScareLab"),"Use a fresh place for each sample.")
     assert(not workspace:FindFirstChild("WARD13"),"Use a fresh file, not your existing ward.")
     assert(not storage:FindFirstChild("W13Shots") and not storage:FindFirstChild("W13Look"),
         "Choose a fresh Baseplate without existing looks or shots.")

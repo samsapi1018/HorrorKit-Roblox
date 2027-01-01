@@ -2,10 +2,13 @@ local run=game:GetService("RunService")
 local modules=script.Parent:WaitForChild("Ward13ServerModules")
 local cleanup={}
 local sample=script:FindFirstChild("Sample")
-if sample then
+local lab=script:FindFirstChild("LabSample")
+if sample or lab then
     -- This branch exists in the disposable test place only.
     assert(run:IsStudio(),"Use the DevKit plugin to author a place before publishing.")
-    require(sample.plugin.Range).insert()
+    local instructions=workspace:FindFirstChild("W13PlayInstructions")
+    if instructions and instructions:FindFirstChild("StartHere") then instructions:Destroy() end
+    if lab then require(lab.plugin.Lab).insert() else require(sample.plugin.Range).insert() end
 end
 
 local function start(name,...)
@@ -25,6 +28,7 @@ local ok,err=pcall(function()
     start("LookServer")
     start("PlayServer")
     local state=start("EncountersServer")
+    start("MachinesServer",state)
     if run:IsStudio() then start("ConsoleServer",state) end
 end)
 if not ok then

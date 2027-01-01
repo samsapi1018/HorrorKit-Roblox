@@ -33,6 +33,7 @@ return function(import)
     end
     local counts,flags=Audit.scan(workspace,shots,{parts=5000,moving=130,shadows=12})
     assert(#flags==0,table.concat(flags,", "))
+    assert(counts.machines==2 and counts.outputs>1)
     assert(counts.actions==16 and counts.rigs==1 and counts.sleds==2 and counts.lights>0)
     local actions,sleds,rigs={},0,0
     local function find(name)

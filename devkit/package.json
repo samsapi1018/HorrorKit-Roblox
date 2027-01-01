@@ -1,6 +1,6 @@
 {
   "name": "ward13-devkit-checks",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Offline compiler and Luau regression checks for the Studio package",
   "scripts": {

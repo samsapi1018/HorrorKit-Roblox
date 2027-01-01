@@ -16,16 +16,14 @@ function Field.start()
         if not rig then return end
         if key.KeyCode==Enum.KeyCode.F then
             light:Toggle()
-        elseif key.KeyCode==Enum.KeyCode.LeftControl and not h then
+        elseif key.KeyCode==Enum.KeyCode.LeftControl then
+            if h then release() return end
             local body=rig:FindFirstChildOfClass("Humanoid")
             if body and body.WalkSpeed>5 then
                 h,original=body,body.WalkSpeed
                 body.WalkSpeed=5
             end
         end
-    end)
-    local finish=input.InputEnded:Connect(function(key)
-        if key.KeyCode==Enum.KeyCode.LeftControl then release() end
     end)
     local lost=input.WindowFocusReleased:Connect(release)
     local reset=player.CharacterRemoving:Connect(function()
@@ -37,7 +35,6 @@ function Field.start()
     end)
     return function()
         begin:Disconnect()
-        finish:Disconnect()
         lost:Disconnect()
         reset:Disconnect()
         charge:Disconnect()

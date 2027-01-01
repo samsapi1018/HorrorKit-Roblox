@@ -11,13 +11,14 @@ local function start(name,...)
     if not ok then warn("[Ward 13]",name,cleanup)
     elseif cleanup then table.insert(stop,cleanup) end
 end
-for _,name in ipairs({"LookMath","LookCamera","LookEnvironment","Metrics","Overlay","Flashlight"}) do
+for _,name in ipairs({"LookMath","LookCamera","LookEnvironment","Metrics","Overlay","Flashlight","ScareEffect"}) do
     assert(kit:WaitForChild(name,30),"Missing "..name)
 end
 start("PlayClient")
 start("LookClient")
 start("TrainingMotion")
 start("FieldClient")
+start("MachinesClient")
 if game:GetService("RunService"):IsStudio() then
     local probe=kit:WaitForChild("StudioProbe",30)
     if probe then start("PanelClient",probe) end
